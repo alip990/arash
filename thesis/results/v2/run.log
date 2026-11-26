@@ -3,7 +3,6 @@ Run date: 2026-11-26
 Python: 3.10.12
 Packages: pandas=2.3.3, numpy=2.2.6, scipy=1.15.3, scikit-learn=1.7.2, imbalanced-learn=0.14.2, xgboost=2.1.4, catboost=1.2.10, deap=1.4.4, pyarrow=25.0.0, matplotlib=3.10.9, shap=0.49.1
 Seed: 42
-The complete legacy run_all.sh replay is in progress. The targeted legacy strategy replay finished.
 
 === Reconstruct loan history and verify alignment ===
 $ python3 thesis/code/v2_loan_history.py CACHE
@@ -149,6 +148,218 @@ GA score=17,420,077, theta=[0.6, 0.1529014390277813, 0.0, 0.4505534349463061, 0.
 GA score=17,420,077, theta=[0.6, 0.1529014390277813, 0.0, 0.4505534349463061, 0.40261216741203554], bounds={'K_RISK': 'at_upper', 'RISK_CAP': 'interior', 'K_VALUE': 'at_lower', 'w_amt': 'interior', 'tau': 'interior'}
 GA score=17,420,077, theta=[0.6, 0.1529014390277813, 0.0, 0.4505534349463061, 0.40261216741203554], bounds={'K_RISK': 'at_upper', 'RISK_CAP': 'interior', 'K_VALUE': 'at_lower', 'w_amt': 'interior', 'tau': 'interior'}
 GA score=17,716,924, theta=[2.0, 0.21197427531366697, 0.0, 0.37630312365516294, 0.7173989156107485], bounds={'K_RISK': 'at_upper', 'RISK_CAP': 'interior', 'K_VALUE': 'at_lower', 'w_amt': 'interior', 'tau': 'interior'}
+
+=== Complete legacy pipeline in isolated copy ===
+$ bash thesis/code/run_all.sh
+Exit status: 0
+== PRIMARY (LendingClub) ==
+/home/alireza/.local/lib/python3.10/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+[prep_lc] loaded 1,319,508 terminal loans (default rate 0.199)
+[fig] thesis/figures/fig_eda.png
+[fig] thesis/figures/fig_eda_rate.png
+{
+ "rows_terminal": 1319508,
+ "default_rate": 0.19872179630589584,
+ "amount": {
+  "min": 500.0,
+  "max": 40000.0,
+  "mean": 14330.603111159615,
+  "median": 12000.0
+ },
+ "income": {
+  "min": 2000.0,
+  "max": 9550000.0,
+  "median": 65000.0
+ },
+ "rate": {
+  "min": 5.31,
+  "max": 30.99,
+  "median": 12.74
+ },
+ "years": {
+  "min": 2007,
+  "max": 2018
+ },
+ "default_by_grade": {
+  "A": 0.059897249924448476,
+  "B": 0.13345428757777478,
+  "C": 0.22364696398777723,
+  "D": 0.30311753287445803,
+  "E": 0.3843384534822831,
+  "F": 0.45146885266817643,
+  "G": 0.4980142970611596
+ },
+ "n_by_grade": {
+  "A": 231630,
+  "B": 386372,
+  "C": 373401,
+  "D": 196277,
+  "E": 91664,
+  "F": 31351,
+  "G": 8813
+ },
+ "rate_by_grade": {
+  "A": 7.26,
+  "B": 10.91,
+  "C": 13.99,
+  "D": 17.57,
+  "E": 20.75,
+  "F": 24.11,
+  "G
+[prep_lc] loaded 1,319,508 terminal loans (default rate 0.199)
+[prep_lc] splits: fit=60,000 val=15,000 test=25,000
+[bench] scale_pos_weight = 4.03  scoring = average_precision
+[bench] LogisticRegression     [smote  ] valPR=0.3649 AUC=0.7102 PR-AUC=0.3786 F1=0.4291 (3.6 min)
+[bench] LogisticRegression     [weights] valPR=0.3659 AUC=0.7116 PR-AUC=0.3786 F1=0.4285 (3.1 min)
+[bench] DecisionTree           [smote  ] valPR=0.3374 AUC=0.6904 PR-AUC=0.3436 F1=0.2123 (1.5 min)
+[bench] DecisionTree           [weights] valPR=0.3497 AUC=0.6916 PR-AUC=0.3464 F1=0.4095 (0.7 min)
+[bench] KNN                    [smote  ] valPR=0.2910 AUC=0.6487 PR-AUC=0.2974 F1=0.3819 (2.5 min)
+[bench] RandomForest           [smote  ] valPR=0.3681 AUC=0.7088 PR-AUC=0.3753 F1=0.1625 (9.8 min)
+[bench] RandomForest           [weights] valPR=0.3693 AUC=0.7143 PR-AUC=0.3812 F1=0.3792 (3.7 min)
+[bench] CatBoost               [smote  ] valPR=0.3751 AUC=0.7213 PR-AUC=0.3931 F1=0.1667 (1.8 min)
+[bench] CatBoost               [weights] valPR=0.3764 AUC=0.7198 PR-AUC=0.3918 F1=0.4344 (0.9 min)
+[bench] XGBoost                [smote  ] valPR=0.3741 AUC=0.7198 PR-AUC=0.3918 F1=0.1667 (1.2 min)
+[bench] XGBoost                [weights] valPR=0.3782 AUC=0.7214 PR-AUC=0.3940 F1=0.4349 (0.4 min)
+[bench] VotingTop3             valPR=0.3776 AUC=0.7214 PR-AUC=0.3924 F1=0.4386
+
+[bench] saved results/stage1_benchmark_lc.csv
+                                    model imbalance  val_PR_AUC      AUC   PR_AUC       F1    Brier
+                                  XGBoost   weights    0.378185 0.721418 0.394039 0.434860 0.209181
+VotingTop3(XGBoost+CatBoost+RandomForest)     mixed    0.377636 0.721422 0.392433 0.438598 0.191180
+                                 CatBoost   weights    0.376449 0.719780 0.391760 0.434377 0.212058
+                                 CatBoost     smote    0.375110 0.721334 0.393071 0.166724 0.142587
+                                  XGBoost     smote    0.374055 0.719776 0.391807 0.166667 0.142741
+                             RandomForest   weights    0.369313 0.714255 0.381213 0.379198 0.164037
+                             RandomForest     smote    0.368101 0.708839 0.375269 0.162485 0.144978
+                       LogisticRegression   weights    0.365863 0.711580 0.378635 0.428479 0.216592
+                       LogisticRegression     smote    0.364898 0.710246 0.378569 0.429115 0.216459
+                             DecisionTree   weights    0.349745 0.691649 0.346407 0.409455 0.220802
+                             DecisionTree     smote    0.337425 0.690432 0.343635 0.212275 0.149745
+                                      KNN     smote    0.291044 0.648728 0.297401 0.381879 0.261442
+[prep_lc] loaded 1,319,508 terminal loans (default rate 0.199)
+[prep_lc] splits: fit=240,000 val=60,000 test=100,000
+[stage2-lc] winner (by val PR-AUC): XGBoost [weights] {'learning_rate': 0.05, 'max_depth': 4, 'n_estimators': 350}
+[stage2-lc] Brier test 0.2132 -> 0.1433; AUC 0.7177
+[fig] thesis/figures/fig_calibration.png
+[fig] thesis/figures/fig_shap.png
+[stage2-lc] empirical LGD (train charged-off): 0.463
+[stage2-lc] S1 approve-all (contract rate)               appr=100.0% def=19.9% profit=     +1,808,148 ROI=+0.13%
+[stage2-lc] S2 grade rule A-C (contract rate)            appr= 75.5% def=15.1% profit=    +18,910,939 ROI=+1.83%
+[stage2-lc] S3 model + contract rate                     appr= 67.7% def=13.6% profit=    +32,135,577 ROI=+3.54%
+[stage2-lc] S4 model + dynamic rate (closed form)        appr= 74.7% def=14.4% profit=    +32,021,730 ROI=+3.26%
+[GA] theta*: ['0.6000', '0.1529', '0.0000', '0.4506', '0.4026'] bounds: {'K_RISK': 'at_upper', 'RISK_CAP': 'interior', 'K_VALUE': 'at_lower', 'w_amt': 'interior', 'tau': 'interior'}
+[stage2-lc] S5 model + dynamic rate (GA-optimized)       appr= 78.9% def=14.9% profit=    +56,571,556 ROI=+5.28%
+[stage2-lc] S4b closed form + GA tau (ablation)          appr= 74.7% def=14.4% profit=    +32,021,730 ROI=+3.26%
+[stage2-lc] S5b GA rate without tau (ablation)           appr= 78.9% def=14.9% profit=    +56,571,556 ROI=+5.28%
+[stage2-lc] S5c random-search baseline (same budget)     appr= 78.9% def=14.9% profit=    +56,307,449 ROI=+5.26%
+[boot] pairwise diffs: {"S5-S4": {"lo": 23680246.64166933, "hi": 25311586.684248824, "significant": true}, "S4-S3": {"lo": -792319.4377360388, "hi": 618492.0623647681, "significant": false}, "S3-S2": {"lo": 11674688.316794362, "hi": 14726736.776509594, "significant": true}, "S5-S3": {"lo": 23316111.26773452, "hi": 25366449.07675172, "significant": true}}
+[band] 2%: profit=+48,440,625 appr=75.8%
+[band] 3%: profit=+56,571,556 appr=78.9%
+[band] 4%: profit=+64,318,852 appr=81.5%
+[funding]  [{"funding_cost": 0.0, "S4_profit": 3111061.9800729873, "S3_profit": 4822788.837366742, "S4_minus_S3": -1711726.8572937548}, {"funding_cost": 0.02, "S4_profit": 484363.14866894245, "S3_profit": 1337292.2378318664, "S4_minus_S3": -852929.0891629239}, {"funding_cost": 0.04, "S4_profit": -293550.47735481086, "S3_profit": -405743.78027031093, "S4_minus_S3": 112193.30291550007}]
+[multiseed] {"mean": [0.6, 0.1478, 0.0, 0.5015, 0.6159], "std": [0.0, 0.0218, 0.0, 0.1572, 0.1445]}
+[example] PD≈0.28999999165534973: high-value(A=35,000) -> 14.8% | low-value(A=2,000) -> 28.3%
+[fig] thesis/figures/fig_strategy.png
+[fig] thesis/figures/fig_rate_scatter.png
+[fig] thesis/figures/fig_ga_convergence.png
+[fig] thesis/figures/fig_sensitivity.png
+[stage2-lc] saved results/stage2_results.json
+== ROBUSTNESS (credit_risk_dataset) ==
+/home/alireza/.local/lib/python3.10/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+[prep] loaded 32581 rows -> 32574 after cleaning (default rate 0.218)
+[fig] thesis/figures/fig_eda_rob.png
+[fig] thesis/figures/fig_eda_rate_rob.png
+{
+ "rows": 32574,
+ "default_rate": 0.21818014367286792,
+ "amount": {
+  "min": 500.0,
+  "max": 35000.0,
+  "mean": 9588.018051206484,
+  "median": 8000.0
+ },
+ "income": {
+  "min": 4000.0,
+  "max": 2039784.0,
+  "median": 55000.0
+ },
+ "rate": {
+  "min": 5.42,
+  "max": 23.22,
+  "median": 10.99
+ },
+ "default_by_grade": {
+  "A": 0.09957312546399406,
+  "B": 0.1628062787136294,
+  "C": 0.20740396530359356,
+  "D": 0.5903448275862069,
+  "E": 0.6441908713692946,
+  "F": 0.7053941908713693,
+  "G": 0.984375
+ },
+ "n_by_grade": {
+  "A": 10776,
+  "B": 10448,
+  "C": 6456,
+  "D": 3625,
+  "E": 964,
+  "F": 241,
+  "G"
+[prep] loaded 32581 rows -> 32574 after cleaning (default rate 0.218)
+[prep] splits: fit=19544 val=4886 test=8144
+[bench] scale_pos_weight = 3.58  scoring = average_precision
+[bench] LogisticRegression     [smote  ] valPR=0.7125 AUC=0.8591 PR-AUC=0.7028 F1=0.6333 (0.3 min)
+[bench] LogisticRegression     [weights] valPR=0.7125 AUC=0.8594 PR-AUC=0.7015 F1=0.6320 (0.1 min)
+[bench] DecisionTree           [smote  ] valPR=0.8429 AUC=0.8833 PR-AUC=0.8176 F1=0.7749 (0.1 min)
+[bench] DecisionTree           [weights] valPR=0.8278 AUC=0.8970 PR-AUC=0.8247 F1=0.7707 (0.0 min)
+[bench] KNN                    [smote  ] valPR=0.8151 AUC=0.8793 PR-AUC=0.7888 F1=0.6687 (0.5 min)
+[bench] RandomForest           [smote  ] valPR=0.8821 AUC=0.9211 PR-AUC=0.8697 F1=0.8122 (2.0 min)
+[bench] RandomForest           [weights] valPR=0.8844 AUC=0.9244 PR-AUC=0.8724 F1=0.8100 (1.1 min)
+[bench] CatBoost               [smote  ] valPR=0.8979 AUC=0.9333 PR-AUC=0.8840 F1=0.8269 (0.5 min)
+[bench] CatBoost               [weights] valPR=0.8991 AUC=0.9375 PR-AUC=0.8891 F1=0.7980 (0.3 min)
+[bench] XGBoost                [smote  ] valPR=0.9037 AUC=0.9394 PR-AUC=0.8914 F1=0.8216 (1.0 min)
+[bench] XGBoost                [weights] valPR=0.9049 AUC=0.9386 PR-AUC=0.8902 F1=0.7991 (0.3 min)
+[bench] VotingTop3             valPR=0.9033 AUC=0.9393 PR-AUC=0.8906 F1=0.8162
+
+[bench] saved results/stage1_benchmark.csv
+                                    model imbalance  val_PR_AUC      AUC   PR_AUC       F1    Brier
+                                  XGBoost   weights    0.904907 0.938553 0.890226 0.799084 0.068611
+                                  XGBoost     smote    0.903701 0.939399 0.891380 0.821566 0.056380
+VotingTop3(XGBoost+CatBoost+RandomForest)     mixed    0.903326 0.939265 0.890592 0.816176 0.063942
+                                 CatBoost   weights    0.899120 0.937505 0.889139 0.798030 0.071195
+                                 CatBoost     smote    0.897920 0.933277 0.884030 0.826942 0.056956
+                             RandomForest   weights    0.884395 0.924380 0.872410 0.810003 0.064498
+                             RandomForest     smote    0.882121 0.921058 0.869733 0.812199 0.062784
+                             DecisionTree     smote    0.842941 0.883326 0.817576 0.774929 0.072266
+                             DecisionTree   weights    0.827793 0.897025 0.824725 0.770740 0.086431
+                                      KNN     smote    0.815145 0.879258 0.788803 0.668690 0.115115
+                       LogisticRegression   weights    0.712535 0.859383 0.701471 0.631977 0.140374
+                       LogisticRegression     smote    0.712530 0.859119 0.702780 0.633310 0.138752
+[prep] loaded 32581 rows -> 32574 after cleaning (default rate 0.218)
+[prep] splits: fit=19544 val=4886 test=8144
+[stage2] winner: XGBoost [weights] {'learning_rate': 0.1, 'max_depth': 5, 'n_estimators': 350}
+[stage2] calibration: Brier test 0.0686 -> 0.0577; AUC(test, calibrated) 0.9374
+[fig] thesis/figures/fig_calibration_rob.png
+[fig] thesis/figures/fig_shap_rob.png
+[stage2] S1 approve-all (contract rate)         appr=100.0% def=21.8% profit=   -5,380,604 ROI=-6.88%
+[stage2] S2 grade rule A-C (contract rate)      appr= 85.2% def=15.1% profit=   -1,104,545 ROI=-1.72%
+[stage2] S3 model + contract rate               appr= 69.2% def= 4.5% profit=   +3,886,362 ROI=+7.33%
+[stage2] S4 model + dynamic rate (closed form)  appr= 70.0% def= 4.5% profit=   +3,152,142 ROI=+5.92%
+[GA] best theta = K_RISK=0.600 CAP=0.148 K_VALUE=0.0000 w_amt=0.46 tau=0.861 | val fitness=1,485,367
+[stage2] S5 model + dynamic rate (GA-optimized) appr= 72.5% def= 4.9% profit=   +4,612,052 ROI=+8.33%
+[example] PD≈0.20999999344348907: high-value(A=35,000, I=381,450) -> 13.2% | low-value(A=1,200, I=16,800) -> 13.4%
+[fig] thesis/figures/fig_strategy_rob.png
+[fig] thesis/figures/fig_rate_scatter_rob.png
+[fig] thesis/figures/fig_ga_convergence_rob.png
+[fig] thesis/figures/fig_sensitivity_rob.png
+[stage2] saved results/stage2_results_rob.json
+== THESIS DOCUMENT ==
+/home/alireza/.local/lib/python3.10/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+[thesis] saved thesis/docs/پایان‌نامه_نهایی.docx
+All artifacts regenerated: ../results ../figures ../docs
 
 The single-period CLI matched all five strategy rows for profit, approval, observed default rate and ROI to floating-point precision.
 All 12 rerun LendingClub benchmark rows matched the original metrics exactly.
