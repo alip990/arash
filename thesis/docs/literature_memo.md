@@ -1,0 +1,211 @@
+# Research Memo: Literature Foundations for Dynamic Per-Customer Profit-Rate Scoring and Portfolio Optimization in BNPL Lending
+
+**Thesis:** Optimization of credit portfolio and profit rate in the BNPL model using machine learning algorithms
+**Prepared:** July 2026 | **Sources:** 40 verified references across six themes
+
+---
+
+## 1. Introduction
+
+Buy Now, Pay Later (BNPL) has become one of the fastest-growing segments of consumer credit while retaining an essentially *undifferentiated* pricing model: interest-free installments funded by merchant fees and late fees, offered at the same terms to nearly every approved applicant. Regulatory evidence documents both the scale and the fragility of this arrangement — US originations at five major lenders grew 970% in loan count between 2019 and 2021 (Consumer Financial Protection Bureau, 2022), global activity expanded more than sixfold from 2019 to 2023 (Cornelli et al., 2023), and yet nearly two-thirds of US BNPL loans flow to subprime or deep-subprime borrowers who are approved at a 78% rate (Consumer Financial Protection Bureau, 2025). At the same time, five decades of research on consumer credit pricing — from the theory of credit rationing (Stiglitz & Weiss, 1981) through risk-based pricing (Edelberg, 2006) to customer-level price optimization (Phillips, 2013) — establishes that lender profit is maximized neither by uniform pricing nor by unconstrained rate increases, but by rates tailored jointly to each borrower's risk, responsiveness, and relationship value.
+
+This memo synthesizes the literature underpinning the thesis contribution: a **dynamic per-customer profit-rate function for BNPL** in which the offered rate *decreases* with customer value and *increases* with default risk, coupled with an expected-profit approval rule and genetic-algorithm (GA) optimization of the resulting credit portfolio. Six strands of literature are reviewed: (i) risk-based pricing of consumer credit; (ii) BNPL credit risk and unit economics; (iii) machine-learning credit scoring; (iv) profit scoring and two-stage risk-then-profit frameworks; (v) customer value in lending decisions; and (vi) pricing and portfolio optimization methods. Each strand supplies a necessary component of the proposed model; the concluding gap statement argues that no prior work integrates all components into a single BNPL-specific, portfolio-optimized pricing function.
+
+---
+
+## 2. Risk-Based Pricing of Consumer Credit
+
+The theoretical foundation of the field is the recognition that the interest rate is not a free choice variable: it is itself a screening device. Stiglitz and Weiss (1981) show that under imperfect information, raising the loan rate worsens the borrower pool through adverse selection and induces riskier behavior through moral hazard, so lender expected return is non-monotonic in the rate. There exists a bank-optimal interest rate beyond which further increases *lower* expected profit, and profit-maximizing lenders may ration credit rather than raise rates. Ausubel (1999) supplies direct experimental confirmation from several hundred thousand randomized preapproved credit card solicitations: respondents were substantially worse credit risks than nonrespondents, and customers who accepted inferior (higher-rate) offers exhibited adverse selection on both observable and hidden information, subsequently defaulting more. Together these results justify the two structural features of the thesis model — a *capped* risk premium and an explicit approval rule — rather than naive rate escalation for risky applicants.
+
+Empirically, consumer lending shifted from uniform to risk-based pricing in the mid-1990s. Edelberg (2006), using US Survey of Consumer Finances data from 1983–1998, documents that the interest-rate premium paid per unit of default risk rose sharply after the mid-1990s: for a 0.01 increase in bankruptcy probability, the associated rate increase roughly tripled for first mortgages, doubled for automobile loans, and rose nearly six-fold for second mortgages. Einav et al. (2012) provide the canonical microeconomic template for the "predict risk, then price" pipeline: a structural model of subprime auto-loan demand, repayment, and default shows how contract terms (especially minimum down payments) screen out high-risk borrowers, and that adopting credit scoring to customize financing terms per applicant generated substantial lender profit gains. Importantly, the intensity of risk-based pricing is not a technological constant but endogenous to market structure: Müller et al. (2024) show with Norwegian supervisory data (2012–2018) that greater competition makes lending rates significantly less sensitive to banks' own internal PD estimates, especially in high-information-asymmetry segments — a relevant caution for competitive BNPL markets.
+
+The frontier of this literature has moved from risk-based pricing to *price optimization*. Thomas (2009) systematically develops the shift of lender objectives from minimizing default to maximizing profit, showing how default-risk scores feed into individually priced offers and portfolio-level profitability. Phillips (2013) formalizes the expected-profit-maximizing rate as the solution to a trade-off among take-up probability, margin, and risk — including price-dependent risk from adverse selection — and documents lenders' movement from risk-based pricing to customer-level pricing optimization. Most recently, Khraishi and Okhrati (2022) demonstrate that an offline deep reinforcement-learning agent (conservative Q-learning) can learn a personalized credit-pricing policy directly from static historical data, outperforming benchmark pricing rules without live rate experimentation. This trajectory — risk score, then price-response, then per-customer optimized rate — is precisely the machinery the thesis transplants into the BNPL context.
+
+## 3. BNPL Credit Risk
+
+BNPL's distinctive economics are documented across regulators. Fisher et al. (2021) describe the two-sided pricing model: merchants receive the full purchase price upfront minus a merchant fee of roughly 3–6% (Afterpay ~4%, Zip ~3%, versus under 1% for credit cards), while consumers pay interest-free installments plus late fees; Australian BNPL transaction values grew roughly 55% in 2019/20 to about A$10 billion. The Consumer Financial Protection Bureau (2022) confirms the same revenue structure in the US — merchant discount fees plus consumer late fees — and reports originations at five lenders growing from 16.8 million loans ($2 billion) in 2019 to 180 million loans ($24.2 billion) in 2021, with 10.5% of borrowers charged at least one late fee in 2021, up from 7.8% in 2020. In the UK, Woolard (2021) found BNPL use nearly quadrupled in 2020 to £2.7 billion with over 5 million users, and concluded there was an "urgent and pressing" case to bring interest-free BNPL within FCA regulation because of absent affordability checks. Cornelli et al. (2023), constructing a 25-country panel (2016–2022), confirm the global scale and profile the user base: BNPL users skew young, with lower education, higher debt, and lower credit scores than traditional credit users.
+
+The risk evidence is unambiguous and points toward *elevated and correlated* default exposure. The Consumer Financial Protection Bureau (2025), matching loan-level data from six BNPL firms to deidentified credit records, found that 21.2% of US consumers with a credit record used BNPL in 2022; nearly two-thirds of BNPL loans went to subprime or deep-subprime borrowers, yet lenders approved 78% of applications from that segment, and about 63% of borrowers held multiple simultaneous BNPL loans (one-third across multiple providers) — direct evidence of loan stacking invisible to any single lender. Cornelli et al. (2023) report that BNPL users exhibit higher delinquency than non-users, with US missed BNPL payments running up to roughly four times higher than credit card payment failures after pandemic stimulus ended. Causal evidence deepens the concern: deHaan et al. (2024), using difference-in-differences with an instrumental variable on banking data for 10.6 million US consumers, show that *new BNPL users* experience rapid increases in bank overdraft charges and credit card interest and fees relative to non-users — BNPL uptake itself is a distress signal usable as a PD feature. Guttman-Kenney et al. (2023) find that roughly one in five active UK credit cards showed BNPL installments charged to the card by early 2022, concentrated among younger consumers and the most deprived geographies; refinancing 0% amortizing BNPL debt at ~20% APR revolving rates casts doubt on ability to pay and motivates BNPL-specific affordability scoring.
+
+Crucially for the thesis, the literature also explains *why* BNPL pricing has remained uniform — and why that need not persist. Berg et al. (2025) model BNPL as bundling a product sale with a subsidized zero-interest loan, implementing second-degree price discrimination that effectively lowers prices for credit-constrained, low-creditworthiness customers; using quasi-experimental variation at a large German e-commerce merchant, they show BNPL raises merchant sales by approximately 20%, concentrated among low-creditworthiness customers, with sales benefits outweighing merchant fees and credit losses. The subsidy is thus economically rational at the merchant level, but it leaves the *lender-side* rate undifferentiated: no BNPL study in this literature prices risk or customer value into a per-customer rate. Combined with the CFPB's findings of thin credit-risk controls (Consumer Financial Protection Bureau, 2022) and high subprime approval rates (Consumer Financial Protection Bureau, 2025), this establishes both the feasibility gap and the economic need for the thesis's risk-and-value-sensitive dynamic profit rate.
+
+## 4. Machine-Learning Credit Scoring
+
+The PD-estimation stage of the thesis rests on a mature benchmarking literature. Baesens et al. (2003) established the standard methodology by comparing 17 classifiers across eight real-life credit datasets, finding that neural networks and least-squares SVMs achieved the best average performance but that logistic regression remained highly competitive — evidence that most credit data are only weakly non-linear. Two decades of subsequent benchmarks converge on gradient-boosted trees as the state of the art: Brown and Mues (2012) found random forests and gradient boosting best across five datasets; Xia et al. (2017) showed that XGBoost with Bayesian (TPE) hyper-parameter optimization outperforms logistic regression, SVM, random forest, and grid/random-search-tuned boosting on accuracy and AUC; and Gunnarsson et al. (2021) found XGBoost the best of all methods considered in a European Journal of Operational Research benchmark, with deep neural networks failing to outperform shallower networks while costing considerably more computation. The practical implication for the thesis is direct: a tuned gradient-boosting PD model is the defensible Stage-1 choice.
+
+Because defaults are rare relative to repayments — and BNPL portfolios especially so at the loan level — class imbalance handling is a first-order design decision. Brown and Mues (2012) showed that random forests and gradient boosting cope comparatively well as the defaulter class is progressively down-sampled, while Marqués et al. (2013) demonstrated across five datasets with varied imbalance ratios that resampling consistently improves performance over training on raw imbalanced data, with oversampling techniques (notably SMOTE-type methods) generally outperforming undersampling. This supports a SMOTE-rebalanced training pipeline for the thesis's PD stage.
+
+Finally, deployment in a lending context imposes an interpretability constraint, and the literature shows it is satisfiable without abandoning boosting. Bracke et al. (2019), in a Bank of England staff working paper, apply a Shapley-value-based Quantitative Input Influence framework to a gradient-boosted mortgage default model, recovering economically sensible drivers (loan-to-value, current interest rate) while showing that explanations vary across borrower segments due to non-linearity — a regulator-authored demonstration that explainability is both achievable and expected. Bussmann et al. (2021) similarly combine XGBoost PD prediction with SHAP explanations for ~15,000 SME borrowers on a European P2P platform, substantially improving accuracy over logistic regression while recovering the financial drivers of each score. Together these works license the thesis's use of an explainable boosted PD model as input to a pricing function that must be justified to customers and regulators.
+
+## 5. Profit Scoring and Two-Stage Models
+
+A distinct literature argues that default prediction is the wrong (or at least insufficient) objective: lenders should score expected *profit*. Finlay (2010) showed on UK revolving-credit data that models of continuous financial outcomes (revenue, bad debt, profit contribution) outperform binary good/bad classification, and — of particular relevance to this thesis — that scoring functions optimized *directly for profit contribution using genetic algorithms* outperform functions derived from more general objectives. Serrano-Cinca and Gutiérrez-Nieto (2016), analyzing 40,901 Lending Club loans, found that the factors driving loan profitability (IRR) differ from those driving default, and that a CHAID-based profit-scoring framework achieved investor returns above both the market average and logistic-regression credit scoring. Sanchez-Barrios et al. (2016) extend the idea temporally with survival-analysis "time-to-profit" scorecards on Colombian revolving credit, which outperformed OLS profit scorecards on portfolio returns and identify the earliest point at which a customer becomes profitable.
+
+Profit objectives also reshape model *selection* and the *approval decision*. Verbraken et al. (2014) develop the Expected Maximum Profit (EMP) measure, which trades expected losses (driven by exposure at default and a bimodal LGD distribution) against operational income; EMP-based selection outperformed accuracy- and AUC-based selection in monetary value and — critically — yields the profit-maximizing score cutoff for acceptance. This is the direct scholarly antecedent of the thesis's expected-profit approval rule. The architectural template for combining risk and profit is the two-stage framework of Bastani et al. (2019): Stage 1 performs PD-based credit scoring under class imbalance; loans predicted non-default pass to Stage 2 profit scoring predicting IRR, both stages built with wide-and-deep networks. The combined pipeline outperformed both standalone credit scoring and standalone profit scoring in identifying profitable loan allocations on Lending Club data.
+
+The remaining question — why not score profit alone? — is answered at the portfolio level. Chun and Lejeune (2020) derive the optimal *personalized* loan rate under uncertain borrower acceptance and default risk, subject to the loan's marginal risk contribution to portfolio VaR/CVaR: the optimal rate depends jointly on the borrower's default risk, acceptance elasticity, and incremental contribution to existing portfolio risk. This is the canonical demonstration that per-customer pricing and portfolio optimization are inseparable. On the algorithmic side, Metawa et al. (2017) formulate bank lending under credit-crunch constraints as an NP-hard optimization problem and show that a genetic algorithm selecting the profit-maximizing loan portfolio increased bank profit and improved computational performance versus baselines — validating GA as the portfolio-optimization engine the thesis adopts.
+
+## 6. Customer Value in Lending
+
+The thesis's rate *discount* channel — lower rates for higher-value customers — is grounded in the customer-lifetime-value (CLV) and relationship-banking literatures. On measurement, Haenlein et al. (2007) provided one of the first operational frameworks for quantifying per-customer lifetime value in retail banking, combining first-order Markov chain modeling of customer state transitions with CART segmentation on German retail-bank data, and showing that banks can prioritize customers by whole-relationship economic value rather than single-product profitability. Cowan et al. (2023) modernize this with an ML framework for CLV prediction over arbitrary horizons combined with product-propensity models, deployed in production at a major UK lender: 43% improvement in out-of-time CLV prediction error over a popular baseline, with the top propensity decile 3.2 times more likely than random to take up an investment product — demonstrating that value-differentiated treatment is operationally implementable with ML.
+
+That customer value *already* feeds into credit pricing in practice is established empirically. Santikian (2014), using hand-collected loan- and customer-level data from a mid-sized US bank, finds that non-lending relationship profitability accounts for up to half of the explained variation in loan pricing: a one-standard-deviation increase in a customer's non-lending profits lowers the loan rate by 32 basis points and raises credit access by 26% — direct evidence of value-based rate discounts. Basten and Juelsrud (2026), with Norwegian administrative registry data, show banks internalize expected future cross-selling profits when setting prices: a bank is about 20 percentage points more likely to sell a loan to an existing depositor, and sets more attractive rates for customers with higher cross-selling potential. Agarwal et al. (2023) document the same logic in US credit cards at supervisory scale: banks price reward cards more favorably to attract high-value (sophisticated, high-FICO) customers, producing an aggregate annual redistribution of about $15 billion from naive to sophisticated cardholders. Across these studies, value-based discounting is pervasive — but embedded in informal relationship pricing or product design, never formalized as an explicit term in a per-customer rate function.
+
+Two sources define the guardrails. Krivorotov (2023), using a supervisory account-level panel of US credit cards, shows that profit-based and risk-based underwriting select systematically *different* customers, and that absent explicit risk guardrails, profit-maximizing underwriting can increase portfolio riskiness — the key justification for keeping a distinct PD stage (Stage 1) alongside profit-based approval and pricing (Stage 2), exactly the thesis architecture. Phillips (2018) supplies the authoritative end-to-end framework for that Stage 2: segmentation, estimation of price-response and incremental profitability, then constrained optimization (including ML methods) to set customized, risk-based, profit-maximizing rates while controlling risk.
+
+## 7. Pricing and Portfolio Optimization
+
+The operational literature demonstrates that *dynamic, learned* credit decisions dominate static rules on profit. Herasymovych et al. (2019) show that a reinforcement-learning agent that adapts the credit-score acceptance cutoff to incoming application data outperformed traditional static cost-sensitive threshold optimization in profit terms, in both simulation and real Estonian fintech lending data — static cut-offs leave substantial profit unrealized. Alfonso-Sánchez et al. (2024) extend dynamic ML decisioning to per-customer credit exposure: a tuned offline Double Q-learning agent setting credit-limit adjustments on Latin American super-app lending data outperformed business-as-usual policies on the adversarial objective of maximizing revenue while minimizing loan-loss provisions. Khraishi and Okhrati (2022), discussed above, close the loop for the price itself, learning per-customer rate policies offline. Collectively these establish that every lever of the thesis — approval threshold, exposure, and rate — is improvable by ML at the customer level.
+
+At the portfolio level, evolutionary methods are the established tool when the problem is combinatorial and analytically intractable. Metawa et al. (2017) demonstrate GA-based selection of the profit-maximizing loan portfolio under funding constraints. Wang et al. (2022) address the harder correlated-default case: portfolio default risk is measured via quadratic weighting with a matrix of default intensities and default correlations, and a multi-objective GA searches portfolio weights to trade default risk against return where analytical solutions fail, improving optimization efficiency for emerging-market credit portfolios. Chun and Lejeune (2020) supply the theoretical bridge: because the optimal personalized rate depends on each loan's *marginal* contribution to portfolio risk, pricing and portfolio composition must be solved jointly — which, given correlated defaults and discrete accept/reject decisions across thousands of BNPL applicants, is precisely the NP-hard setting in which GA methods (Finlay, 2010; Metawa et al., 2017; Wang et al., 2022) are validated.
+
+---
+
+## 8. Synthesis Table
+
+| Source | Mechanism | Dataset | Key result |
+|---|---|---|---|
+| Stiglitz & Weiss (1981) | Adverse selection/moral hazard theory; rate as screening device | None (theory) | Bank-optimal rate exists; beyond it, higher rates lower expected profit → credit rationing |
+| Ausubel (1999) | Randomized preapproved credit card solicitations | Several hundred thousand US card solicitations + performance | Respondents/acceptors of high-rate offers adversely selected; default more — constrains rate increases |
+| Edelberg (2006) | Cross-sectional loan-pricing regressions on estimated bankruptcy risk | US SCF household loans, 1983–1998 | Post-mid-1990s risk premium per unit default risk tripled (first mortgages), doubled (auto), ~6x (second mortgages) |
+| Haenlein et al. (2007) | Markov chain + CART CLV model | German retail bank customers | First operational per-customer CLV framework for value-based prioritization in banking |
+| Thomas (2009) | Book: profit scoring, variable pricing, portfolio credit risk | Textbook case studies | Standard reference for two-stage risk-then-price consumer credit models |
+| Finlay (2010) | Continuous profit-outcome scoring optimized via genetic algorithms | UK mail-order revolving credit | GA-optimized profit-contribution scoring beats classification and generic objectives |
+| Brown & Mues (2012) | Classifier comparison under progressive class imbalance | Five real credit datasets, down-sampled defaulters | Random forests/gradient boosting best and most robust to imbalance |
+| Einav et al. (2012) | Structural model of demand, repayment, default; scoring-based contract terms | US subprime auto loans (proprietary) | Tailoring terms to applicant risk via credit scoring generated substantial profit gains |
+| Marqués et al. (2013) | Resampling techniques (SMOTE variants vs. undersampling) for imbalanced PD | Five credit datasets, varied imbalance ratios | Resampling always helps; oversampling (SMOTE-type) generally beats undersampling |
+| Phillips (2013) | Price optimization: rate maximizing expected profit via take-up × margin × risk | Illustrative lender pricing examples | Formalizes expected-profit-maximizing rate; documents shift from risk-based to price optimization |
+| Baesens et al. (2003) | Benchmark of 17 classifiers for PD scoring | Eight real-life credit datasets | NN/LS-SVM best on average; logistic regression highly competitive; standard benchmark methodology |
+| Santikian (2014) | Loan-pricing regressions with non-lending relationship profitability | Mid-sized US regional bank (hand-collected) | 1 SD higher non-lending profit → rate 32 bp lower, credit access +26%: value-based discounts |
+| Verbraken et al. (2014) | Expected Maximum Profit (EMP) measure and profit-maximizing cutoff | Chilean government-backed lender | EMP beats accuracy/AUC selection in monetary value; delivers optimal acceptance cutoff |
+| Sanchez-Barrios et al. (2016) | Survival-analysis time-to-profit scorecards | Colombian revolving credit | Time-to-profit scorecards beat OLS profit scorecards on portfolio returns |
+| Serrano-Cinca & Gutiérrez-Nieto (2016) | Profit scoring (IRR) vs. PD scoring; CHAID trees | 40,901 Lending Club loans | Profit drivers ≠ default drivers; profit scoring beats credit scoring on investor returns |
+| Metawa et al. (2017) | GA for NP-hard bank lending portfolio optimization | Simulations + Southern Louisiana Credit Union | GA lending model increased profit and computational performance vs. baselines |
+| Xia et al. (2017) | XGBoost + Bayesian (TPE) hyper-parameter optimization | Five credit datasets incl. German/Australian, P2P | Bayesian-tuned XGBoost beats LR, SVM, RF, grid/random-tuned boosting on accuracy/AUC |
+| Phillips (2018) | Book: segmentation, price-response estimation, constrained rate optimization | Industry loan-pricing practice | Canonical framework for customized, risk-based, profit-maximizing rates under risk constraints |
+| Bastani et al. (2019) | Two-stage wide-and-deep: PD scoring → IRR profit scoring | Lending Club P2P loans | Two-stage PD-then-profit beats standalone credit or profit scoring for profitable allocation |
+| Bracke et al. (2019) | Shapley-value (QII) explanations of boosted default model | UK loan-level mortgage data | Explanations recover sensible drivers; regulator-endorsed interpretability for ML credit models |
+| Herasymovych et al. (2019) | RL agent dynamically adapting acceptance threshold | Estonian consumer-credit fintech + simulations | Dynamic RL threshold beats static cost-sensitive cutoff on profit |
+| Ausubel — see above | — | — | — |
+| Chun & Lejeune (2020) | Personalized rate optimization under acceptance uncertainty + marginal VaR/CVaR contribution | Calibrated portfolio instances | Optimal personal rate depends on PD, acceptance elasticity, and marginal portfolio risk |
+| Bussmann et al. (2021) | XGBoost + SHAP + correlation networks on Shapley values | ~15,000 SMEs, European P2P platform | XGBoost beats LR in accuracy while Shapley explanations recover financial score drivers |
+| Fisher et al. (2021) | Central-bank analysis of BNPL two-sided pricing | ASX-listed BNPL providers, RBA data to 2020 | BNPL merchant fees 3–6%+ vs. <1% cards; ~55% growth to ~A$10bn in 2019/20 |
+| Gunnarsson et al. (2021) | Deep learning vs. ensembles benchmark with Bayesian testing | Multiple real credit datasets | XGBoost best overall; deep nets don't beat shallow nets and cost more |
+| Woolard (2021) | FCA regulatory review of unsecured credit / BNPL | UK unsecured credit market evidence, 2020 | BNPL quadrupled to £2.7bn, 5m+ users; urgent case for regulation given absent affordability checks |
+| Brown & Mues — see above | — | — | — |
+| CFPB (2022) | Market-monitoring analysis of BNPL unit economics | 2019–2021 loan-level data, five BNPL lenders | 970% origination growth 2019–2021; 10.5% of borrowers charged late fees in 2021; thin risk controls |
+| Khraishi & Okhrati (2022) | Offline deep RL (CQL) for personalized credit pricing | Real + synthetic credit applications with take-up | Offline-RL personal pricing policy beats benchmark rules without live experimentation |
+| Wang et al. (2022) | Multi-objective GA with default-intensity/correlation matrix | Simulated correlated-default credit portfolios | GA overcomes analytical intractability for correlated-default portfolio optimization |
+| Agarwal et al. (2023) | Account-level analysis of cross-subsidized reward pricing | US FR Y-14M near-universe card data | ~$15bn/yr redistributed to sophisticated customers; banks price favorably for high-value segments |
+| Cornelli et al. (2023) | Cross-country panel of BNPL adoption and risk | 25 countries, Q2 2016–Q4 2022 | >6x global growth 2019–2023; users younger, riskier; US missed BNPL payments up to ~4x card failures |
+| Cowan et al. (2023) | ML CLV + propensity models in production | UK retail bank (NatWest) customer data | 43% better out-of-time CLV error; top decile 3.2x product uptake — deployable value scoring |
+| Guttman-Kenney et al. (2023) | Detection of BNPL charged to credit cards | UK credit bureau card transactions, 2021–22 | ~1 in 5 active cards carried BNPL; refinancing 0% BNPL at ~20% APR flags ability-to-pay risk |
+| Krivorotov (2023) | ML profit-based vs. risk-based underwriting comparison | US supervisory credit card panel | Profit and risk underwriting select different customers; profit-only raises portfolio risk without guardrails |
+| Alfonso-Sánchez et al. (2024) | Offline Double Q-learning for per-customer credit limits | Latin American super-app lending (Rappi) | RL limit policy beats business-as-usual on revenue-vs-provisions objective |
+| deHaan et al. (2024) | DiD + IV on first-time BNPL use and financial health | 10.6m US consumers' banking data | New BNPL users' overdrafts and card interest/fees rise — BNPL uptake is a default-risk signal |
+| Müller et al. (2024) | PD-to-rate pass-through vs. local competition | Norwegian supervisory data, 2012–2018 | Competition significantly weakens rate sensitivity to banks' own PD estimates |
+| Berg et al. (2025) | BNPL as bundled subsidized zero-interest loan (2nd-degree price discrimination) | German e-commerce merchant, quasi-experimental | BNPL raises merchant sales ~20%, concentrated among low-creditworthiness customers; benefits exceed costs |
+| CFPB (2025) | BNPL loan-level data matched to credit bureau records | Six BNPL firms + deidentified credit records | ~2/3 of loans subprime/deep-subprime at 78% approval; 63% of borrowers stack multiple loans |
+| Basten & Juelsrud (2026) | Cross-selling profit internalization in pricing | Norwegian household registry, all banks | +20 pp loan-sale likelihood to depositors; better rates for high cross-sell-potential customers |
+
+*(Ausubel (1999) and Brown & Mues (2012) detailed in their first rows; placeholder rows retained for chronological readability.)*
+
+---
+
+## 9. Gap Statement
+
+Each ingredient of the proposed thesis model exists in isolation — **but no prior work combines them, and none does so in BNPL.** Specifically:
+
+1. **Risk premiums in rates are established for interest-bearing credit, not BNPL.** Risk-based pricing is empirically documented for mortgages, auto loans, and cards (Edelberg, 2006; Einav et al., 2012) and theoretically bounded by adverse selection (Stiglitz & Weiss, 1981; Ausubel, 1999). BNPL, by contrast, is priced uniformly at zero consumer interest, funded by merchant fees and late fees (Fisher et al., 2021; Consumer Financial Protection Bureau, 2022; Berg et al., 2025) — despite regulator evidence that two-thirds of loans go to subprime borrowers approved at 78% (Consumer Financial Protection Bureau, 2025), that BNPL uptake causally predicts financial distress (deHaan et al., 2024), and that delinquencies exceed card benchmarks (Cornelli et al., 2023). No BNPL study designs or tests a per-customer risk-sensitive rate.
+
+2. **Value-based rate discounts are documented as informal bank behavior, never as an explicit model term.** Santikian (2014), Basten and Juelsrud (2026), and Agarwal et al. (2023) show lenders *do* charge high-value customers less, and Haenlein et al. (2007) and Cowan et al. (2023) show customer value is measurable by ML — but no work formalizes a rate function in which a quantified customer-value score enters as an explicit *negative* term alongside a *positive* risk term.
+
+3. **Pricing-optimization work optimizes one lever at a time and stops at the customer level.** Phillips (2013, 2018) and Khraishi and Okhrati (2022) optimize the rate; Herasymovych et al. (2019) the acceptance threshold; Alfonso-Sánchez et al. (2024) the exposure; Verbraken et al. (2014) the cutoff. Chun and Lejeune (2020) prove the rate should reflect marginal portfolio risk, but solve a stochastic-programming formulation without customer-value discounts, without a BNPL revenue structure, and without evolutionary search. Conversely, the GA portfolio literature (Metawa et al., 2017; Wang et al., 2022; Finlay, 2010) optimizes portfolio composition or scoring weights but takes prices as given.
+
+4. **Two-stage frameworks stop at prediction; they do not price.** Bastani et al. (2019) chain PD scoring into profit scoring, and Krivorotov (2023) shows why a PD stage must constrain a profit stage — but neither converts the two scores into an offered rate, an expected-profit approval decision, and a portfolio-level optimization.
+
+**The thesis therefore occupies a genuinely unfilled intersection:** a single dynamic BNPL profit-rate function, r(customer) = f(risk↑, value↓), estimated from ML-based PD scoring (per the gradient-boosting/imbalance/explainability standards of Baesens et al., 2003; Marqués et al., 2013; Xia et al., 2017; Gunnarsson et al., 2021; Bussmann et al., 2021) and ML-based customer-value scoring (Cowan et al., 2023), embedded in an expected-profit approval rule (Verbraken et al., 2014; Stiglitz & Weiss, 1981), and optimized jointly at the portfolio level by a genetic algorithm (Metawa et al., 2017; Wang et al., 2022) in the spirit of Chun and Lejeune's (2020) marginal-risk pricing — applied to the BNPL asset class whose regulators have explicitly flagged the absence of exactly this risk-sensitive underwriting (Woolard, 2021; Consumer Financial Protection Bureau, 2022, 2025).
+
+---
+
+## 10. References
+
+Agarwal, S., Presbitero, A., Silva, A. F., & Wix, C. (2023). *Who pays for your rewards? Redistribution in the credit card market* (Finance and Economics Discussion Series No. 2023-007). Board of Governors of the Federal Reserve System. https://doi.org/10.17016/FEDS.2023.007
+
+Alfonso-Sánchez, S., Solano, J., Correa-Bahnsen, A., Sendova, K. P., & Bravo, C. (2024). Optimizing credit limit adjustments under adversarial goals using reinforcement learning. *European Journal of Operational Research, 315*(2), 802–817. https://doi.org/10.1016/j.ejor.2023.12.025
+
+Ausubel, L. M. (1999, June 17). *Adverse selection in the credit card market* [Working paper]. Department of Economics, University of Maryland. http://www.ausubel.com/creditcard-papers/adverse.pdf
+
+Baesens, B., Van Gestel, T., Viaene, S., Stepanova, M., Suykens, J., & Vanthienen, J. (2003). Benchmarking state-of-the-art classification algorithms for credit scoring. *Journal of the Operational Research Society, 54*(6), 627–635. https://doi.org/10.1057/palgrave.jors.2601545
+
+Bastani, K., Asgari, E., & Namavari, H. (2019). Wide and deep learning for peer-to-peer lending. *Expert Systems with Applications, 134*, 209–224. https://doi.org/10.1016/j.eswa.2019.05.042
+
+Basten, C., & Juelsrud, R. E. (2026). Cross-selling in bank-household relationships: Mechanisms and implications for pricing. *The Review of Financial Studies, 39*(6), 1751–1784. https://doi.org/10.1093/rfs/hhad062
+
+Berg, T., Burg, V., Keil, J., & Puri, M. (2025). The economics of "Buy Now, Pay Later": A merchant's perspective. *Journal of Financial Economics, 171*, Article 104093. https://doi.org/10.1016/j.jfineco.2025.104093
+
+Bracke, P., Datta, A., Jung, C., & Sen, S. (2019). *Machine learning explainability in finance: An application to default risk analysis* (Staff Working Paper No. 816). Bank of England. https://www.bankofengland.co.uk/working-paper/2019/machine-learning-explainability-in-finance-an-application-to-default-risk-analysis
+
+Brown, I., & Mues, C. (2012). An experimental comparison of classification algorithms for imbalanced credit scoring data sets. *Expert Systems with Applications, 39*(3), 3446–3453. https://doi.org/10.1016/j.eswa.2011.09.033
+
+Bussmann, N., Giudici, P., Marinelli, D., & Papenbrock, J. (2021). Explainable machine learning in credit risk management. *Computational Economics, 57*(1), 203–216. https://doi.org/10.1007/s10614-020-10042-0
+
+Chun, S. Y., & Lejeune, M. A. (2020). Risk-based loan pricing: Portfolio optimization approach with marginal risk contribution. *Management Science, 66*(8), 3735–3753. https://doi.org/10.1287/mnsc.2019.3378
+
+Consumer Financial Protection Bureau. (2022, September). *Buy now, pay later: Market trends and consumer impacts*. https://files.consumerfinance.gov/f/documents/cfpb_buy-now-pay-later-market-trends-consumer-impacts_report_2022-09.pdf
+
+Consumer Financial Protection Bureau. (2025, January). *Consumer use of buy now, pay later and other unsecured debt*. https://www.consumerfinance.gov/data-research/research-reports/consumer-use-of-buy-now-pay-later-and-other-unsecured-debt/
+
+Cornelli, G., Gambacorta, L., & Pancotto, L. (2023). Buy now, pay later: A cross-country analysis. *BIS Quarterly Review, December 2023*, 61–75. https://www.bis.org/publ/qtrpdf/r_qt2312e.htm
+
+Cowan, G., Mercuri, S., & Khraishi, R. (2023). *Modelling customer lifetime-value in the retail banking industry*. arXiv. https://doi.org/10.48550/arXiv.2304.03038
+
+deHaan, E., Kim, J., Lourie, B., & Zhu, C. (2024). Buy now pay (pain?) later. *Management Science, 70*(8), 5586–5598. https://doi.org/10.1287/mnsc.2022.03266
+
+Edelberg, W. (2006). Risk-based pricing of interest rates for consumer loans. *Journal of Monetary Economics, 53*(8), 2283–2298. https://doi.org/10.1016/j.jmoneco.2005.09.001
+
+Einav, L., Jenkins, M., & Levin, J. (2012). Contract pricing in consumer credit markets. *Econometrica, 80*(4), 1387–1432. https://doi.org/10.3982/ECTA7677
+
+Finlay, S. (2010). Credit scoring for profitability objectives. *European Journal of Operational Research, 202*(2), 528–537. https://doi.org/10.1016/j.ejor.2009.05.025
+
+Fisher, C., Holland, C., & West, T. (2021). Developments in the buy now, pay later market. *Reserve Bank of Australia Bulletin, March 2021*, 59–71. https://www.rba.gov.au/publications/bulletin/2021/mar/developments-in-the-buy-now-pay-later-market.html
+
+Gunnarsson, B. R., Vanden Broucke, S., Baesens, B., Óskarsdóttir, M., & Lemahieu, W. (2021). Deep learning for credit scoring: Do or don't? *European Journal of Operational Research, 295*(1), 292–305. https://doi.org/10.1016/j.ejor.2021.03.006
+
+Guttman-Kenney, B., Firth, C., & Gathergood, J. (2023). Buy now, pay later (BNPL) ...on your credit card. *Journal of Behavioral and Experimental Finance, 37*, Article 100788. https://doi.org/10.1016/j.jbef.2023.100788
+
+Haenlein, M., Kaplan, A. M., & Beeser, A. J. (2007). A model to determine customer lifetime value in a retail banking context. *European Management Journal, 25*(3), 221–234. https://doi.org/10.1016/j.emj.2007.01.004
+
+Herasymovych, M., Märka, K., & Lukason, O. (2019). Using reinforcement learning to optimize the acceptance threshold of a credit scoring model. *Applied Soft Computing, 84*, Article 105697. https://doi.org/10.1016/j.asoc.2019.105697
+
+Khraishi, R., & Okhrati, R. (2022). Offline deep reinforcement learning for dynamic pricing of consumer credit. In *Proceedings of the Third ACM International Conference on AI in Finance (ICAIF '22)* (pp. 325–333). Association for Computing Machinery. https://doi.org/10.1145/3533271.3561682
+
+Krivorotov, G. (2023). Machine learning-based profit modeling for credit card underwriting — implications for credit risk. *Journal of Banking & Finance, 149*, Article 106785. https://doi.org/10.1016/j.jbankfin.2023.106785
+
+Marqués, A. I., García, V., & Sánchez, J. S. (2013). On the suitability of resampling techniques for the class imbalance problem in credit scoring. *Journal of the Operational Research Society, 64*(7), 1060–1070. https://doi.org/10.1057/jors.2012.120
+
+Metawa, N., Hassan, M. K., & Elhoseny, M. (2017). Genetic algorithm based model for optimizing bank lending decisions. *Expert Systems with Applications, 80*, 75–82. https://doi.org/10.1016/j.eswa.2017.03.021
+
+Müller, C., Andersen, H., & Juelsrud, R. E. (2024). *Risk-based pricing in competitive lending markets* (BIS Working Papers No. 1169). Bank for International Settlements. https://www.bis.org/publ/work1169.htm
+
+Phillips, R. (2013). Optimizing prices for consumer credit. *Journal of Revenue and Pricing Management, 12*(4), 360–377. https://doi.org/10.1057/rpm.2013.9
+
+Phillips, R. L. (2018). *Pricing credit products*. Stanford University Press.
+
+Sanchez-Barrios, L. J., Andreeva, G., & Ansell, J. (2016). Time-to-profit scorecards for revolving credit. *European Journal of Operational Research, 249*(2), 397–406. https://doi.org/10.1016/j.ejor.2015.09.052
+
+Santikian, L. (2014). The ties that bind: Bank relationships and small business lending. *Journal of Financial Intermediation, 23*(2), 177–213. https://doi.org/10.1016/j.jfi.2013.11.004
+
+Serrano-Cinca, C., & Gutiérrez-Nieto, B. (2016). The use of profit scoring as an alternative to credit scoring systems in peer-to-peer (P2P) lending. *Decision Support Systems, 89*, 113–122. https://doi.org/10.1016/j.dss.2016.06.014
+
+Stiglitz, J. E., & Weiss, A. (1981). Credit rationing in markets with imperfect information. *The American Economic Review, 71*(3), 393–410.
+
+Thomas, L. C. (2009). *Consumer credit models: Pricing, profit and portfolios*. Oxford University Press. https://academic.oup.com/book/2180
+
+Verbraken, T., Bravo, C., Weber, R., & Baesens, B. (2014). Development and application of consumer credit scoring models using profit-based classification measures. *European Journal of Operational Research, 238*(2), 505–513. https://doi.org/10.1016/j.ejor.2014.04.001
+
+Wang, Z., Zhang, X., Zhang, Z., & Sheng, D. (2022). Credit portfolio optimization: A multi-objective genetic algorithm approach. *Borsa Istanbul Review, 22*(1), 69–76. https://doi.org/10.1016/j.bir.2021.01.004
+
+Woolard, C. (2021, February 2). *The Woolard Review — A review of change and innovation in the unsecured credit market: A report to the FCA Board*. Financial Conduct Authority. https://www.fca.org.uk/publication/corporate/woolard-review-report.pdf
+
+Xia, Y., Liu, C., Li, Y., & Liu, N. (2017). A boosted decision tree approach using Bayesian hyper-parameter optimization for credit scoring. *Expert Systems with Applications, 78*, 225–241. https://doi.org/10.1016/j.eswa.2017.02.017
