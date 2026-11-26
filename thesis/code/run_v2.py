@@ -426,8 +426,6 @@ def fairness(book, policies):
 def pareto(val, test, config, main_table):
     import random
     from deap import algorithms, base, creator, tools
-    import matplotlib.pyplot as plt
-
     random.seed(SEED)
     creator.create("ProfitAccessFitness", base.Fitness, weights=(1.0, 1.0))
     creator.create("ProfitAccessPolicy", list, fitness=creator.ProfitAccessFitness)
@@ -463,9 +461,17 @@ def pareto(val, test, config, main_table):
                          **dict(zip(THETA_NAMES, solution))))
     table = pd.DataFrame(rows).sort_values("test_approval")
     table.to_csv(OUT / "pareto.csv", index=False)
+    plot_pareto(table, main_table)
+    print(f"Pareto frontier has {len(table)} distinct test outcomes.", flush=True)
+
+
+def plot_pareto(front, strategies):
+    import matplotlib.pyplot as plt
+
     fig, ax = plt.subplots(figsize=(7, 4))
-    ax.scatter(table.test_approval * 100, table.test_profit / 1e6, alpha=0.6, label="Validation Pareto policies")
-    for row in main_table.itertuples():
+    ax.scatter(front.test_approval * 100, front.test_profit / 1e6, s=145, facecolors="none",
+               edgecolors="#315784", linewidths=1.6, zorder=5, label="Validation Pareto policies")
+    for row in strategies.itertuples():
         if row.strategy in ("S3", "S4", "S5"):
             ax.scatter(row.approval_rate * 100, row.total_profit / 1e6, label=row.strategy, marker="D")
     ax.set(xlabel="Test approval (%)", ylabel="Test profit ($ millions)", title="Profit and access")

@@ -1,0 +1,133 @@
+Thesis v2 experiment log
+Run date: 2026-11-26
+Python: 3.10.12
+Packages: pandas=2.3.3, numpy=2.2.6, scipy=1.15.3, scikit-learn=1.7.2, imbalanced-learn=0.14.2, xgboost=2.1.4, catboost=1.2.10, deap=1.4.4, pyarrow=25.0.0, matplotlib=3.10.9, shap=0.49.1
+Seed: 42
+The complete legacy run_all.sh replay is in progress. The targeted legacy strategy replay finished.
+
+=== Reconstruct loan history and verify alignment ===
+$ python3 thesis/code/v2_loan_history.py CACHE
+Exit status: 0
+[prep_lc] loaded 1,319,508 terminal loans (default rate 0.199)
+Aligned 1,319,508 terminal loans. Latest observed month 2019-03.
+
+=== Legacy strategy replay using original champion benchmark ===
+$ python3 stage2_lc.py
+Exit status: 0
+[prep_lc] loaded 1,319,508 terminal loans (default rate 0.199)
+[prep_lc] splits: fit=240,000 val=60,000 test=100,000
+[stage2-lc] winner (by val PR-AUC): XGBoost [weights] {'learning_rate': 0.05, 'max_depth': 4, 'n_estimators': 350}
+[stage2-lc] Brier test 0.2132 -> 0.1433; AUC 0.7177
+[fig] thesis/figures/fig_calibration.png
+[fig] thesis/figures/fig_shap.png
+[stage2-lc] empirical LGD (train charged-off): 0.463
+[stage2-lc] S1 approve-all (contract rate)               appr=100.0% def=19.9% profit=     +1,808,148 ROI=+0.13%
+[stage2-lc] S2 grade rule A-C (contract rate)            appr= 75.5% def=15.1% profit=    +18,910,939 ROI=+1.83%
+[stage2-lc] S3 model + contract rate                     appr= 67.7% def=13.6% profit=    +32,135,577 ROI=+3.54%
+[stage2-lc] S4 model + dynamic rate (closed form)        appr= 74.7% def=14.4% profit=    +32,021,730 ROI=+3.26%
+[GA] theta*: ['0.6000', '0.1529', '0.0000', '0.4506', '0.4026'] bounds: {'K_RISK': 'at_upper', 'RISK_CAP': 'interior', 'K_VALUE': 'at_lower', 'w_amt': 'interior', 'tau': 'interior'}
+[stage2-lc] S5 model + dynamic rate (GA-optimized)       appr= 78.9% def=14.9% profit=    +56,571,556 ROI=+5.28%
+[stage2-lc] S4b closed form + GA tau (ablation)          appr= 74.7% def=14.4% profit=    +32,021,730 ROI=+3.26%
+[stage2-lc] S5b GA rate without tau (ablation)           appr= 78.9% def=14.9% profit=    +56,571,556 ROI=+5.28%
+[stage2-lc] S5c random-search baseline (same budget)     appr= 78.9% def=14.9% profit=    +56,307,449 ROI=+5.26%
+[boot] pairwise diffs: {"S5-S4": {"lo": 23680246.64166933, "hi": 25311586.684248824, "significant": true}, "S4-S3": {"lo": -792319.4377360388, "hi": 618492.0623647681, "significant": false}, "S3-S2": {"lo": 11674688.316794362, "hi": 14726736.776509594, "significant": true}, "S5-S3": {"lo": 23316111.26773452, "hi": 25366449.07675172, "significant": true}}
+[band] 2%: profit=+48,440,625 appr=75.8%
+[band] 3%: profit=+56,571,556 appr=78.9%
+[band] 4%: profit=+64,318,852 appr=81.5%
+[funding]  [{"funding_cost": 0.0, "S4_profit": 3111061.9800729873, "S3_profit": 4822788.837366742, "S4_minus_S3": -1711726.8572937548}, {"funding_cost": 0.02, "S4_profit": 484363.14866894245, "S3_profit": 1337292.2378318664, "S4_minus_S3": -852929.0891629239}, {"funding_cost": 0.04, "S4_profit": -293550.47735481086, "S3_profit": -405743.78027031093, "S4_minus_S3": 112193.30291550007}]
+[multiseed] {"mean": [0.6, 0.1478, 0.0, 0.5015, 0.6159], "std": [0.0, 0.0218, 0.0, 0.1572, 0.1445]}
+[example] PD≈0.28999999165534973: high-value(A=35,000) -> 14.8% | low-value(A=2,000) -> 28.3%
+[fig] thesis/figures/fig_strategy.png
+[fig] thesis/figures/fig_rate_scatter.png
+[fig] thesis/figures/fig_ga_convergence.png
+[fig] thesis/figures/fig_sensitivity.png
+[stage2-lc] saved results/stage2_results.json
+
+=== Random split, funding sensitivity, behavior, BNPL, fairness and Pareto ===
+$ python3 thesis/code/run_v2.py --history-cache CACHE --tasks main bnpl fairness pareto
+Exit status: 0
+[prep_lc] splits: fit=240,000 val=60,000 test=100,000
+random fit=240,000 val-A=30,000 val-B=30,000 test=100,000
+[stage2-lc] winner (by val PR-AUC): XGBoost [weights] {'learning_rate': 0.05, 'max_depth': 4, 'n_estimators': 350}
+random calibrated test {'AUC': 0.7177355486831977, 'PR_AUC': 0.37750917253034644, 'Brier': 0.1432522271692384, 'model': 'XGBoost', 'test_n': 100000, 'test_default_rate': np.float64(0.19872), 'raw_AUC': 0.7183479020624167, 'raw_PR_AUC': 0.3866529212927987, 'raw_Brier': 0.21319915201663472}
+random training-only LGD=0.464346, median default months=14.0
+GA score=88,575,464, theta=[0.6, 0.11169703655328736, 0.0, 0.40859418797509406, 0.8614938606822032], bounds={'K_RISK': 'at_upper', 'RISK_CAP': 'interior', 'K_VALUE': 'at_lower', 'w_amt': 'interior', 'tau': 'interior'}
+strategy  total_profit  approval_rate  book_default_rate      ROI
+      S1  2.147494e+08        1.00000           0.198720 0.149857
+      S2  1.283973e+08        0.75481           0.151204 0.124308
+      S3  2.148928e+08        0.99600           0.197801 0.150559
+      S4  2.343184e+08        0.99953           0.198633 0.163590
+      S5  2.954189e+08        0.99954           0.198631 0.206245
+GA score=86,111,240, theta=[0.6, 0.11169703655328736, 0.0, 0.40859418797509406, 0.8614938606822032], bounds={'K_RISK': 'at_upper', 'RISK_CAP': 'interior', 'K_VALUE': 'at_lower', 'w_amt': 'interior', 'tau': 'interior'}
+GA score=83,771,555, theta=[0.6, 0.11169703655328736, 0.0, 0.40859418797509406, 0.8614938606822032], bounds={'K_RISK': 'at_upper', 'RISK_CAP': 'interior', 'K_VALUE': 'at_lower', 'w_amt': 'interior', 'tau': 'interior'}
+GA score=44,287,732, theta=[0.6, 0.11169703655328736, 0.0, 0.40859418797509406, 0.8614938606822032], bounds={'K_RISK': 'at_upper', 'RISK_CAP': 'interior', 'K_VALUE': 'at_lower', 'w_amt': 'interior', 'tau': 'interior'}
+GA score=39,125,647, theta=[0.6, 0.15531770020264757, 0.0, 0.4951536355475139, 0.9348433889750793], bounds={'K_RISK': 'at_upper', 'RISK_CAP': 'interior', 'K_VALUE': 'at_lower', 'w_amt': 'interior', 'tau': 'interior'}
+GA score=33,774,995, theta=[0.5999999999999999, 0.03175218869633886, 0.0, 0.36085901980694446, 0.8802283352119173], bounds={'K_RISK': 'at_upper', 'RISK_CAP': 'interior', 'K_VALUE': 'at_lower', 'w_amt': 'interior', 'tau': 'interior'}
+GA score=37,907,235, theta=[0.6, 0.08355877550018523, 0.0, 0.5548539196866692, 0.7855065707751191], bounds={'K_RISK': 'at_upper', 'RISK_CAP': 'interior', 'K_VALUE': 'at_lower', 'w_amt': 'interior', 'tau': 'interior'}
+GA score=33,853,709, theta=[0.6, 0.03079999926348393, 0.0, 0.5260612723367598, 0.8901046862074391], bounds={'K_RISK': 'at_upper', 'RISK_CAP': 'interior', 'K_VALUE': 'at_lower', 'w_amt': 'interior', 'tau': 'interior'}
+GA score=33,032,499, theta=[0.6, 0.020000000000000004, 0.05712620350941798, 0.9999999999104899, 0.9084671186703017], bounds={'K_RISK': 'at_upper', 'RISK_CAP': 'at_lower', 'K_VALUE': 'interior', 'w_amt': 'at_upper', 'tau': 'interior'}
+GA score=32,302,582, theta=[0.5999999999999999, 0.02, 0.0259485346913583, 0.4655340473878273, 0.8772996016373784], bounds={'K_RISK': 'at_upper', 'RISK_CAP': 'at_lower', 'K_VALUE': 'interior', 'w_amt': 'interior', 'tau': 'interior'}
+GA score=33,922,233, theta=[0.5998945659359587, 0.02, 0.06493688874971698, 0.9223093114832057, 0.844068637281366], bounds={'K_RISK': 'at_upper', 'RISK_CAP': 'at_lower', 'K_VALUE': 'interior', 'w_amt': 'interior', 'tau': 'interior'}
+GA score=38,147,599, theta=[0.02, 0.04730996552339799, 0.1, 0.969878823297178, 0.8239136977149086], bounds={'K_RISK': 'at_lower', 'RISK_CAP': 'interior', 'K_VALUE': 'at_upper', 'w_amt': 'interior', 'tau': 'interior'}
+GA score=35,107,415, theta=[0.020000000000000004, 0.15761818825735407, 0.03864237982464929, 0.5759593635422701, 0.7060763650271142], bounds={'K_RISK': 'at_lower', 'RISK_CAP': 'interior', 'K_VALUE': 'interior', 'w_amt': 'interior', 'tau': 'interior'}
+GA score=40,157,732, theta=[0.020000000000000004, 0.10653141956368666, 0.09999999999999998, 0.7693771137847688, 0.7254318874451602], bounds={'K_RISK': 'at_lower', 'RISK_CAP': 'interior', 'K_VALUE': 'at_upper', 'w_amt': 'interior', 'tau': 'interior'}
+GA score=45,388,026, theta=[0.020000000000000004, 0.07165998952581146, 0.1, 0.8470541056452433, 0.946962786832081], bounds={'K_RISK': 'at_lower', 'RISK_CAP': 'interior', 'K_VALUE': 'at_upper', 'w_amt': 'interior', 'tau': 'at_upper'}
+GA score=88,575,464, theta=[0.6, 0.11169703655328736, 0.0, 0.40859418797509406, 0.8614938606822032], bounds={'K_RISK': 'at_upper', 'RISK_CAP': 'interior', 'K_VALUE': 'at_lower', 'w_amt': 'interior', 'tau': 'interior'}
+GA score=89,100,926, theta=[2.0, 0.1872043218565054, 0.0, 0.8949025036016861, 0.9045877308823098], bounds={'K_RISK': 'at_upper', 'RISK_CAP': 'interior', 'K_VALUE': 'at_lower', 'w_amt': 'interior', 'tau': 'interior'}
+BNPL val-B 4,207; test 13,531, default rate=15.3499%
+GA score=52,009, theta=[0.6, 0.18694948941976325, 0.0, 0.41919654524694755, 0.6296628247350474], bounds={'K_RISK': 'at_upper', 'RISK_CAP': 'interior', 'K_VALUE': 'at_lower', 'w_amt': 'interior', 'tau': 'interior'}
+GA score=109,084, theta=[0.6, 0.17687925449342715, 0.0, 0.6755375786467368, 0.752784322677279], bounds={'K_RISK': 'at_upper', 'RISK_CAP': 'interior', 'K_VALUE': 'at_lower', 'w_amt': 'interior', 'tau': 'interior'}
+GA score=288,850, theta=[0.6, 0.17687925449342715, 0.0, 0.6755375786467368, 0.752784322677279], bounds={'K_RISK': 'at_upper', 'RISK_CAP': 'interior', 'K_VALUE': 'at_lower', 'w_amt': 'interior', 'tau': 'interior'}
+strategy  total_profit  approval_rate  book_default_rate       ROI
+      S1 -2.169302e+06       1.000000           0.153499 -0.044110
+      S3  7.329383e+04       0.174858           0.049451  0.008799
+      S4  7.681044e+04       0.174858           0.049451  0.009221
+      S5  1.661657e+05       0.323849           0.066864  0.010690
+      S1 -1.677511e+06       1.000000           0.153499 -0.034110
+      S3  1.619214e+05       0.236790           0.056804  0.014240
+      S4  1.703626e+05       0.237381           0.056974  0.014945
+      S5  3.495910e+05       0.461163           0.080769  0.015779
+      S1 -6.939287e+05       1.000000           0.153499 -0.014110
+      S3  4.660172e+05       0.461163           0.080769  0.021034
+      S4  5.087024e+05       0.461163           0.080769  0.022960
+      S5  9.263098e+05       0.787894           0.119595  0.024331
+
+=== Out-of-time ===
+$ python3 thesis/code/run_v2.py --history-cache CACHE --tasks oot
+Exit status: 0
+Months observed through 2019-03; maturity requires issue month plus term to reach that date.
+oot fit=227,957 val-A=87,754 val-B=87,755 test=282,787
+oot benchmark LogisticRegression
+oot benchmark RandomForest
+oot benchmark CatBoost
+oot benchmark XGBoost
+oot calibrated test {'AUC': 0.669856533677754, 'PR_AUC': 0.24475625956694438, 'Brier': 0.12109731848212549, 'model': 'XGBoost', 'test_n': 282787, 'test_default_rate': np.float64(0.14883640337073487), 'raw_AUC': 0.6702291754294742, 'raw_PR_AUC': 0.2487456252829895, 'raw_Brier': 0.19859968834550473}
+oot training-only LGD=0.377879, median default months=18.0
+GA score=249,468,020, theta=[0.6, 0.14790018917975883, 0.0, 0.31375526342522075, 0.8792875364889711], bounds={'K_RISK': 'at_upper', 'RISK_CAP': 'interior', 'K_VALUE': 'at_lower', 'w_amt': 'interior', 'tau': 'interior'}
+strategy  total_profit  approval_rate  book_default_rate      ROI
+      S1  4.520198e+08       1.000000           0.148836 0.124845
+      S2  3.505914e+08       0.845488           0.124395 0.113777
+      S3  4.520226e+08       0.999958           0.148843 0.124851
+      S4  5.217413e+08       0.999996           0.148837 0.144103
+      S5  6.309511e+08       0.999996           0.148837 0.174266
+
+=== Grade exclusion ===
+$ python3 thesis/code/run_v2.py --history-cache CACHE --tasks nograde
+Exit status: 0
+[prep_lc] splits: fit=240,000 val=60,000 test=100,000
+nograde fit=240,000 val-A=30,000 val-B=30,000 test=100,000
+nograde benchmark LogisticRegression
+nograde benchmark RandomForest
+nograde benchmark CatBoost
+nograde benchmark XGBoost
+nograde calibrated test {'AUC': 0.7021012542874235, 'PR_AUC': 0.3636913153821496, 'Brier': 0.14531576768163446, 'model': 'XGBoost', 'test_n': 100000, 'test_default_rate': np.float64(0.19872), 'raw_AUC': 0.7023794386710731, 'raw_PR_AUC': 0.37154625047039724, 'raw_Brier': 0.21776830416464013}
+nograde training-only LGD=0.464346, median default months=14.0
+GA score=88,604,782, theta=[0.6, 0.2, 0.0, 0.8711065312433437, 0.7529101354586839], bounds={'K_RISK': 'at_upper', 'RISK_CAP': 'at_upper', 'K_VALUE': 'at_lower', 'w_amt': 'interior', 'tau': 'interior'}
+strategy  total_profit  approval_rate  book_default_rate      ROI
+      S1  2.176809e+08        1.00000           0.198720 0.151902
+      S2  1.173983e+08        0.75481           0.151204 0.113659
+      S3  2.183664e+08        0.98303           0.197196 0.155049
+      S4  2.137077e+08        0.99682           0.198070 0.149675
+      S5  2.957101e+08        0.99708           0.198149 0.206994
+
+Pareto: one distinct test outcome. The plot was regenerated with an open marker at the overlapping S5 point.

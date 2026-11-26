@@ -1,0 +1,17 @@
+{
+  "theta": {
+    "K_RISK": 0.6,
+    "CAP": 0.2,
+    "K_VALUE": 0.0,
+    "w_a": 0.8711065312433437,
+    "tau": 0.7529101354586839
+  },
+  "flags": {
+    "K_RISK": "at_upper",
+    "CAP": "at_upper",
+    "K_VALUE": "at_lower",
+    "w_a": "interior",
+    "tau": "interior"
+  },
+  "val_fitness": 88604782.41626169
+}
