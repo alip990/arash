@@ -1,6 +1,6 @@
 # BNPL-like scenario
 
-The test cohort contained 13,531 LendingClub loans of $5,000 or less, with a 15.35% observed default rate. There were 4,207 eligible loans in val-B. The scenarios retain the LendingClub PDs and labels and assume six installments, an upfront merchant fee and a consumer rate between 0% and 15%. S1 and S3 use a 0% consumer rate. S5 was refit separately for each merchant-fee level.
+The random cohort included 54,768 eligible loans with a 15.69% default rate. The [cohort table](bnpl_like_cohort.csv) gives counts and default rates for all four splits. The test cohort contained 13,531 LendingClub loans of $5,000 or less, with a 15.35% observed default rate. There were 4,207 eligible loans in val-B. The scenarios retain the LendingClub PDs and labels and assume six installments, an upfront merchant fee and a consumer rate between 0% and 15%. S1 and S3 use a 0% consumer rate. S5 was refit separately for each merchant-fee level.
 
 | Merchant fee | Strategy | Expected profit | Paired-bootstrap 95% CI | Approval | Book default rate |
 | ---: | --- | ---: | ---: | ---: | ---: |

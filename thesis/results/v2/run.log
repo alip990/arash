@@ -130,4 +130,26 @@ strategy  total_profit  approval_rate  book_default_rate      ROI
       S4  2.137077e+08        0.99682           0.198070 0.149675
       S5  2.957101e+08        0.99708           0.198149 0.206994
 
+=== Single-profit compatibility ===
+$ python3 thesis/code/run_v2.py --profit-mode single --behavior none --tasks main --history-cache CACHE --output-dir TEMP
+Exit status: 0
+[prep_lc] splits: fit=240,000 val=60,000 test=100,000
+random fit=240,000 val-A=30,000 val-B=30,000 test=100,000
+[stage2-lc] winner (by val PR-AUC): XGBoost [weights] {'learning_rate': 0.05, 'max_depth': 4, 'n_estimators': 350}
+random calibrated test {'AUC': 0.7177355486831977, 'PR_AUC': 0.37750917253034644, 'Brier': 0.1432522271692384, 'model': 'XGBoost', 'test_n': 100000, 'test_default_rate': np.float64(0.19872), 'raw_AUC': 0.7183479020624167, 'raw_PR_AUC': 0.3866529212927987, 'raw_Brier': 0.21319915201663472}
+random training-only LGD=0.463364, median default months=14.0
+GA score=17,420,077, theta=[0.6, 0.1529014390277813, 0.0, 0.4505534349463061, 0.40261216741203554], bounds={'K_RISK': 'at_upper', 'RISK_CAP': 'interior', 'K_VALUE': 'at_lower', 'w_amt': 'interior', 'tau': 'interior'}
+strategy  total_profit  approval_rate  book_default_rate      ROI
+      S1  1.808148e+06        1.00000           0.198720 0.001262
+      S2  1.891094e+07        0.75481           0.151204 0.018309
+      S3  3.213558e+07        0.67707           0.135643 0.035354
+      S4  3.202173e+07        0.74669           0.144156 0.032574
+      S5  5.657156e+07        0.78914           0.149454 0.052804
+GA score=17,420,077, theta=[0.6, 0.1529014390277813, 0.0, 0.4505534349463061, 0.40261216741203554], bounds={'K_RISK': 'at_upper', 'RISK_CAP': 'interior', 'K_VALUE': 'at_lower', 'w_amt': 'interior', 'tau': 'interior'}
+GA score=17,420,077, theta=[0.6, 0.1529014390277813, 0.0, 0.4505534349463061, 0.40261216741203554], bounds={'K_RISK': 'at_upper', 'RISK_CAP': 'interior', 'K_VALUE': 'at_lower', 'w_amt': 'interior', 'tau': 'interior'}
+GA score=17,420,077, theta=[0.6, 0.1529014390277813, 0.0, 0.4505534349463061, 0.40261216741203554], bounds={'K_RISK': 'at_upper', 'RISK_CAP': 'interior', 'K_VALUE': 'at_lower', 'w_amt': 'interior', 'tau': 'interior'}
+GA score=17,716,924, theta=[2.0, 0.21197427531366697, 0.0, 0.37630312365516294, 0.7173989156107485], bounds={'K_RISK': 'at_upper', 'RISK_CAP': 'interior', 'K_VALUE': 'at_lower', 'w_amt': 'interior', 'tau': 'interior'}
+
+The single-period CLI matched all five strategy rows for profit, approval, observed default rate and ROI to floating-point precision.
+All 12 rerun LendingClub benchmark rows matched the original metrics exactly.
 Pareto: one distinct test outcome. The plot was regenerated with an open marker at the overlapping S5 point.

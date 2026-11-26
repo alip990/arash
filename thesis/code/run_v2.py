@@ -296,8 +296,9 @@ def train(data, val_a, val_b, name):
     return pd_b, pd_te
 
 
-def cohorts(df, data, val_b, pd_b, pd_te, name):
-    fit, te = data["idx_fit"], data["idx_te"]
+def cohorts(df, data, val_b, pd_b, pd_te, name, profit_mode):
+    training_split = "idx_tr" if name == "random" and profit_mode == "single" else "idx_fit"
+    fit, te = data[training_split], data["idx_te"]
     training = df.iloc[fit]
     amount_map = legacy.pctl_map(training.loan_amnt)
     income_map = legacy.pctl_map(training.annual_inc)
@@ -361,6 +362,17 @@ def behavior_grid(val, test, config, modes):
                              **dict(zip(THETA_NAMES, theta)),
                              **{f"{key}_bound": flag for key, flag in flags.items()}))
     return pd.DataFrame(rows)
+
+
+def write_bnpl_cohorts(df, data, val_a, val_b):
+    splits = {"random_sample": np.arange(len(df)), "fit": data["idx_fit"],
+              "val-A": val_a, "val-B": val_b, "test": data["idx_te"]}
+    records = []
+    for name, idx in splits.items():
+        frame = df.iloc[idx]
+        eligible = frame.loc[frame.loan_amnt <= 5000, "default"]
+        records.append(dict(split=name, eligible_n=len(eligible), default_rate=eligible.mean()))
+    pd.DataFrame(records).to_csv(OUT / "bnpl_like_cohort.csv", index=False)
 
 
 def bnpl(val, test, config):
@@ -573,14 +585,14 @@ def main():
             df = prep_lc.sample(full, legacy.SAMPLE_N)
         data, val_a, val_b = split_data(df, name)
         pd_b, pd_te = train(data, val_a, val_b, name)
-        val, test, lgd, mob = cohorts(df, data, val_b, pd_b, pd_te, name)
-        if args.profit_mode == "single" and name == "random":
-            lgd = prep_lc.empirical_lgd(df, data["idx_tr"])
+        val, test, lgd, mob = cohorts(df, data, val_b, pd_b, pd_te, name, args.profit_mode)
         config = Scenario(lgd, args.profit_mode)
         (OUT / f"{name}_cash_assumptions.json").write_text(json.dumps(dict(
             lgd=lgd, default_month=float(mob) if np.isfinite(mob) else None,
             fallback_term_fraction=0.4 if not np.isfinite(mob) else None), indent=2) + "\n")
         if name == "random":
+            if "bnpl" in args.tasks:
+                write_bnpl_cohorts(df, data, val_a, val_b)
             random_analyses(val, test, config, args.tasks, args.behavior)
         else:
             theta, curve, flags = optimize(val, config)
