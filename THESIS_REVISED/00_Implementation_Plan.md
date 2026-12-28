@@ -71,3 +71,40 @@ Primary corrective contrast H1, nominal total receipts less funded principal und
 | N7 | Review highlighted fields and secondary dataset | Appendix, 4.12 | Minor | Document unverified fields and dataset limitations. | Partially implemented |
 | N8 | Improve interval layout, figure legends, Persian/English register and terminology | Throughout | Minor | Check final rendering and distinguish approval, take-up and cash. | Fully implemented |
 | N9 | Document question-to-result alignment and preserve critical negative evidence | 1, 4, 5 | Minor | Cross-check questions, methods, results and conclusions. | Fully implemented |
+
+## Proposal alignment supplement
+
+P1–P30 follow the numbered compliance table in [06](06_Proposal_Alignment_Guideline.md). The design choices recorded before computation are in [07](07_Proposal_Implementation_Plan.md). Implementation refers to the work completed, not proof of commercial success.
+
+| ID | Review comment | Chapter/Section | Severity | Required correction | Implementation status |
+|---|---|---|---|---|---|
+| P1 | Persian title | Front matter | Critical | Kept the exact Persian title in all five places and Word properties. | Fully implemented |
+| P2 | English title | English titles | Critical | Checked both English pages against the supplied proposal. | Fully implemented |
+| P3 | Supervisor: Dr. Mohammad Hadi Zahedi | Front matter | Major | Inserted the proposed supervisor in the inner covers and jury table. Confirm official spelling. | Fully implemented |
+| P4 | Field: «مهندسی فناوری اطلاعات – مدیریت سیستم‌های داخلی» | Covers and declaration | Major | Used proposal wording provisionally. Reconcile with the registrar, including the English specialization. | Requires student decision |
+| P5 | Main aim: optimize portfolio and rate together, balancing profit and credit risk | 1.3–1.5, 5.2 | Critical | Restored joint portfolio and price objectives and defined their operational limits. | Fully implemented |
+| P6 | Aim 1: ML model for default probability | 3.12–13, 4.13 | Major | Estimated calibrated proxy-loan PD. Real BNPL accuracy remains unknown. | Fully implemented |
+| P7 | Aim 2: multi-objective model, maximum profit and minimum risk. Pareto balance of profit, risk, price fairness and customer attraction | 3.13, 4.14 | Critical | Ran NSGA-II with two objectives and two constraints. Confirm acceptance of this formulation with the supervisor. | Partially implemented |
+| P8 | Aim 3: rate per customer or segment from the risk profile | 4.14, 5.2 | Major | Computed individual rates and reported the stronger ceiling control. No global optimum claimed. | Fully implemented |
+| P9 | Question 1: predict default accurately | 1.5, 5.2.1 | Critical | Restored question 1. Answer distinguishes discrimination, calibration and target-product evidence. | Fully implemented |
+| P10 | Question 2: which optimization model maximizes profitability and financial stability together | 1.5, 5.2.2 | Critical | Restored question 2. Compared trade-offs without claiming institutional solvency. | Fully implemented |
+| P11 | Question 3: effect on default rate, portfolio return and market share | 1.5, 5.2.3 | Critical | Restored question 3 with H1–H3. Approval and principal shares cannot identify market share. | Partially implemented |
+| P12 | Real BNPL data **or** public consumer-credit data | Abstracts, 1.6, 1.9 | Major | Used the permitted consumer-credit alternative and isolated the BNPL simulation. | Fully implemented |
+| P13 | Purchase-behavior and demographic variables | 1.9, 4.13.4 | Major | Reported unavailable purchase history and demographics, omitted state, checked age separately. | Requires additional data |
+| P14 | Preprocessing and feature engineering | 3.3, 3.12 | Major | Preserved split-specific preprocessing and documented historical differences. | Fully implemented |
+| P15 | Compare ML models (example: RF, XGBoost or neural networks) | 3.13.1, 4.13.4 | Major | MLP lost both validation comparisons by AP. Retained selected learners. | Fully implemented |
+| P16 | Default probability feeds the optimizer | 3.13.1, 4.14 | Critical | Passed calibrated PD to both the surplus and weighted-risk objectives. | Fully implemented |
+| P17 | Nonlinear programming or metaheuristic (example); CVXPY or Optuna (example) | 3.13.1 | Major | Used the proposal’s metaheuristic option with DEAP. | Fully implemented |
+| P18 | Evaluate net profit, default rate and Sharpe ratio | 3.13.2, 4.14 | Major | Added group Sharpe and historical default. Costs are unavailable for net profit. | Partially implemented |
+| P19 | Scenario tests and comparison with baselines | 4.13–15 | Major | Compared frozen policies, twelve response settings, two cohorts and repricing controls. | Fully implemented |
+| P20 | One framework that selects the portfolio and sets rates | 4.14 | Critical | S6 sets rate and acceptance jointly. It approved 73.82% on the reused random test. | Fully implemented |
+| P21 | Designed for BNPL: repayment in 2 to 6 **weeks**, no fixed interest, online purchase context | 3.11.2, 3.13.3, 4.12.3, 4.15 | Critical | Distinguished monthly and fortnightly schedules, fees, zero interest and risk pricing. | Fully implemented |
+| P22 | Can be integrated in real-time decision systems | 4.16 | Major | Timed 1,000 warm local requests. No concurrent or end-to-end service test. | Partially implemented |
+| P23 | Higher profit together with lower default | 4.14, 5.2 | Major | Lower historical default accompanies higher simulated surplus versus S2 only under assumptions. Actual joint gains need independent evidence. | Partially implemented |
+| P24 | Guidance for regulators | 5.4.2 | Major | Specified supervisory reporting and cautions on group differences and welfare. | Fully implemented |
+| P25 | New composite profit-risk indicator | 3.13.2, Table 4-16 | Major | Computed surplus per dollar divided by default and flagged denominator instability. | Fully implemented |
+| P26 | Attention to algorithmic fairness | 4.13.4, 4.14 | Major | Constrained price gaps and reported failure in 2015. Gender and differential impact remain unassessed. | Partially implemented |
+| P27 | Runnable software (example: API or Python module) | 4.16, work/decision.py | Major | Implemented single-request scoring, input checks, price and surplus. | Fully implemented |
+| P28 | Processed dataset and trained models | Local work/artifacts and work/cache.parquet | Major | Saved calibrated learner, tables and processed data locally. Omitted private artifacts from Git. | Fully implemented |
+| P29 | Operational guide for fintech companies | Appendix C | Major | Added operational guidance, retraining and stop rules. | Fully implemented |
+| P30 | The proposal's own references | 2.8–9, references, report 05 | Major | Verified and cited four proposal sources. Excluded two unresolved entries and retained the distinct undergraduate proposal. | Partially implemented |

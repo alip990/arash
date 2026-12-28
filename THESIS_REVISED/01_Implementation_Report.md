@@ -1,10 +1,10 @@
 # Implementation report | Revised Master’s thesis
 
-**Decision for the student and supervisor** — Use the revised Word document for academic review and the PDF for page references. The title now identifies the empirical population and the simulated BNPL application. Approval of that wording, the unsigned forms and personal details remain open.
+**Decision for the student and supervisor** — Use the revised Word document for academic review and the PDF for page references. The title is the one in the accepted proposal, word for word, and must not be changed. The abstracts and §1.6 state that LendingClub is proxy data and BNPL is simulated. The unsigned forms and personal details remain open.
 
 ## Record of the work
 
-The original v3 Word file and PDF are unchanged. The source copy, proposal, reviewed reports and packaged supporting code are under `original/`. The executable copy is under `bnpl_thesis_code/`. The raw LendingClub CSV was copied from the local project. All new code, results and reports reside in this directory.
+The original v3 Word file and PDF are unchanged. The source copy, Baghi undergraduate proposal, reviewed reports and packaged supporting code are under `original/`. The executable copy is under `bnpl_thesis_code/`. The raw LendingClub CSV was copied from the local project. All new code, results and reports reside in this directory.
 
 The requested six files, from `01_Executive_Evaluation.md` through `06_Final_Examiner_Report.md`, and the directory `THESIS_REVIEW` were absent. This response covers the consolidated independent examiner report, the five sections of REVIEW-v3, the revision notes and the student's implementation instructions. The earlier methodology planning memo in thesis/docs informed the supplementary checks. No responses are attributed to unseen reports.
 
@@ -16,13 +16,13 @@ Claude Code with model `claude-opus-5-6` and medium effort was used for a second
 
 | Part | Changes | Evidence and revised locations |
 |---|---|---|
-| Front matter | Updated Persian and English titles, abstracts, declaration title and spine. Removed optional blank dedication and acknowledgement instructions. Kept provisional official pages unsigned. | PDF 1–7 and 84–87 |
-| 1 | Separated the model comparison from H1. Defined fixed historical rates per loan, eligibility, the lender’s decision, conditional repricing and the primary supplementary comparison. Limited Iranian generalization. | Printed pp. 1–7 |
+| Front matter | Restored the accepted proposal's Persian and English titles. Updated abstracts, declaration title and spine. Removed optional blank dedication and acknowledgement instructions. Kept provisional official pages unsigned. | PDF 1–7 and 97–100 |
+| 1 | Separated the model comparison from H1. Defined fixed historical rates per loan, eligibility, the lender’s decision, conditional repricing and the primary supplementary comparison. Limited Iranian generalization. | Printed pp. 1–8 |
 | 2 | Distinguished merchant and lender returns, relationship income, one-off exposure, customer demand, loan selection and portfolio dependence. Added a comparison to Stein and product evidence. Removed unsupported priority claims. | §§2.2–2.10 |
-| 3 | Documented sample reuse, earlier imputation, model selection, default-state accounting, timing, zero-rate handling, discounting, price bounds, penalties and uncertainty. Added a separately identified design for mature loans. | §§3.2–3.12.1 |
-| 4 | Retained the original experiments. Corrected the forecast/outcome distinction, rebuilt signed SHAP, reconciled actual and repriced amounts, varied BNPL risk and collections, tested fixed coefficients and implemented two new evaluations. | §§4.4–4.13, Tables 4-12–14, Figures 4-4, 4-5, 4-7 |
+| 3 | Documented sample reuse, earlier imputation, model selection, default-state accounting, timing, zero-rate handling, discounting, price bounds, penalties and uncertainty. Added a separately identified design for mature loans. | §§3.2–3.13 |
+| 4 | Retained the original experiments. Corrected the forecast/outcome distinction, rebuilt signed SHAP, reconciled actual and repriced amounts, varied BNPL risk and collections, tested fixed coefficients and implemented two new evaluations. | §§4.4–4.16, Tables 4-12–17, Figures 4-4, 4-5, 4-7, 4-10 |
 | 5 | Replaced blanket claims with conditional answers for each hypothesis. Explained why volume, price, cohort and recovery matter. Added operational prerequisites and stop criteria. | §§5.2–5.7, Table 5-1 |
-| Appendices and references | Corrected run commands and paths, separated historical from rerun versions and added sensitivity to seeds. Retained the glossary. Renumbered references in first-use order. | Printed pp. 59–66, results/citation_map.json |
+| Appendices and references | Corrected run commands and paths, separated historical from rerun versions and added sensitivity to seeds. Retained the glossary. Renumbered references in first-use order. | Printed pp. 70–79, results/citation_map.json |
 
 ## What was re-estimated
 
@@ -72,3 +72,30 @@ The renderer uses LibreOffice, system Python with UNO and Poppler. The two passe
 ## Earlier methodology memo
 
 M1–M4 and S1–S3, S7 are covered by the separation, score choice, model pipelines, exclusion of direct rate predictors and inference checks. S4 is partly addressed by discount sensitivity. Real funding cost needs contract and funding records. S5 and S6 are addressed by the threshold comparisons, matched search budgets, fixed-family partition and GA stability tests. S8 and S9 are addressed through explicit product scope, an untuned baseline, discount controls and recognition that actual contract restrictions are unknown. No jurisdiction-specific rate ceiling or religious-contract ruling was assumed. The memo's D1–D5 defenses are treated as limitations and design choices. In particular, grade affects multiple stages, repricing is unobserved, nominal receipts omit costs, voting is a comparator, and LendingClub provides proxy data.
+
+## Proposal alignment round | 29 December 2026
+
+The original working version is preserved locally under original/pre_alignment. The separate eight-page Master’s proposal was inspected locally and excluded from the package. Its blank approval sections do not establish formal sign-off. The consolidated review still has 65 entries. Thirty additional checks appear as P1–P30 in 00 and 02.
+
+| Location | Changes and evidence |
+|---|---|
+| Front matter and Chapter 1 | Kept both exact titles, added the named supervisor and provisional program, led both abstracts with BNPL, restored the three questions and objectives. Table 1-1 distinguishes implementation from proposal scope. H1–H3 now inform question 3. |
+| Chapter 2 | Connected scoring benchmarks, calibration, technology and credit decisions. Cited four verified proposal works. Preserved attribution to the distinct undergraduate proposal. |
+| Chapter 3 | Retained the original design. Added the MLP and a separately identified analysis selected on validation. Previous profit–approval optimization does not substitute for the new profit–risk search. Defined timing, price assumptions, the gap, risk and return denominators. |
+| Chapter 4 | Added §§4.13.4–4.16, Figure 4-10 and Tables 4-15–17. Clarified that the original H1, H2 and H3 cash comparisons differ from formula columns. Historical prices, repricing and modeled response are separated. |
+| Chapter 5 and Appendix C | Rebuilt Table 5-1, answered the three questions, added regulator guidance and operating instructions. No claim of superiority, real BNPL performance or market share. |
+| Progress report | The dated [correction](Progress_Report_Update.pdf) updates results, all nine progress items and pending tasks. The original report is preserved. No update was sent externally. |
+
+### What changed the interpretation
+
+- Among 4,929 feasible parameter vectors at seed 2026, 32 distinct objective pairs were nondominated within the parameterized policy family. The S2 risk ceiling was slack. The chosen policy essentially discarded the value discount. The validation ceiling control was feasible and earned USD 35.07m versus USD 34.29m at the same weighted risk. Adding this control changes the frontier. The policy was kept fixed for the exploratory comparison.
+- On 73,821 selected loans, contractual surplus was USD 83.28m versus USD 88.57m for S2. Repricing produced USD 119.55m under fixed behavior. The ceiling yielded USD 122.06m. S6 beat S3 in only 1/12 response scenarios on the main test and 3/12 in 2015. This is separate from the S5 comparison.
+- The 2015 transfer reused 13,775 loans from main validation and exceeded the 100 bp gap limit. It is a stress test. Income groups are defined from validation and include ties. No threshold was retuned after observing the test.
+- The early marker was 497/83,501 after excluding test observations. Its timing and the assumed 46.4% loss severity cannot identify a six-week BNPL default rate. For the zero-interest purchase with a 4% fee, break-even default was 11.49% before omitted costs.
+- The local prototype uses the grade median as band center and substitutes requested principal for funded amount. Backtest surplus is not a forecast for the prototype.
+
+### Reproduction and assistance
+
+Run instructions are in [README](README.md). work/mlp.py produces results/mlp.csv. work/front.py and work/robustness.py produce front.csv, selected.json and front_stability.csv. work/evaluate_s6.py checks the five historical policy totals before writing s6_test.csv and s6_grid.csv. work/weekly.py produces weekly.csv, weekly_info.json and age.csv. work/decision.py writes latency.json, work/example.json and a local model. work/alignment.py inserts the text, tables and figure during the original build.
+
+Claude Code (Opus 5.6, medium) drafted the weekly simulation, decision module, aggregate checks and operational guidance, and reviewed the optimization and selected manuscript passages. Codex integrated and corrected the drafts, ran the computations and tests, checked sources and rendered the documents. This record supports an accurate student disclosure. Neither automated reader supplies academic approval.

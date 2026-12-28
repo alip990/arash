@@ -1,3 +1,4 @@
+# Historical 65-item draft only. Keep the reviewed master files intact.
 from pathlib import Path
 import re,csv
 src=Path('original') if Path('original').exists() else Path('../thesis-final-textes')
@@ -50,7 +51,7 @@ for n,(c,l,a) in enumerate([
 ('Document question-to-result alignment and preserve critical negative evidence','1, 4, 5','Cross-check questions, methods, results and conclusions.')],1):
  entry(('V' if n<6 else 'N')+str(n),c,l,'Major' if n<=4 else 'Minor',a)
 if __name__=='__main__':
- with open('00_Implementation_Plan.md','w') as f:
+ with open('work/initial_plan.tmp','w') as f:
   print("""# Implementation plan | v3
 Sources are EXAMINER-REPORT-v3 (B–G), REVIEW-v3 (V) and 05_v3_notes (N). No THESIS_REVIEW folder or six numbered files were supplied. Locations refer initially to the original chapters. Preserve the Word source and historical estimates. Keep the corrective work distinguishable.
 

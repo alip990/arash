@@ -1,3 +1,4 @@
+# Historical 65-item draft only. Keep the reviewed master files intact.
 from matrix import rows
 from collections import Counter
 from pathlib import Path
@@ -73,12 +74,12 @@ for i,(l,x) in enumerate(answers,1):a['E'+str(i)]=('F',l,x)
 status={'F':'Fully implemented','P':'Partially implemented','D':'Requires additional data','S':'Requires student decision','N':'Not implemented (with justification)'}
 assert set(a)==set(x[0] for x in rows)
 out=['# Review response matrix','', 'The available consolidated report is mapped by chapter (B), ranked issues (C), detailed corrections (D), defense questions (E) and priorities (G). A and F are overall judgments addressed by C and G. V denotes REVIEW-v3 sections and N denotes the revision notes and cross-document instructions. E records an answer supported by the thesis, without implying that a defense has taken place. Locations are revised section numbers, with chapter first.','', '| Review ID | Professor’s comment | Action taken | Location in revised thesis | Status |','|---|---|---|---|---|']
-p=Path('00_Implementation_Plan.md')
+p=Path('work/initial_plan.tmp')
 s=p.read_text()
 for i,c,l,lev,act in rows:
  k,where,ex=a[i]
  out.append('| '+' | '.join([i,c,ex,where,status[k]])+' |')
  s=re.sub(r'(?m)^(\| '+i+r' \|.*? \| )[^|]+ \|$',lambda m:m[1]+status[k]+' |',s)
 p.write_text(s)
-Path('02_Review_Response_Matrix.md').write_text('\n'.join(out)+'\n')
+Path('work/initial_matrix.tmp').write_text('\n'.join(out)+'\n')
 print(Counter(x[0] for x in a.values()))

@@ -1,0 +1,223 @@
+{
+  "warning": "All portfolio figures are hypothetical expected values under stated assumptions. They are NOT evidence of actual BNPL performance or profitability.",
+  "assumptions": {
+    "instalments": "25% of principal at weeks 0, 2, 4 and 6",
+    "interest": "simple, APR/26 per two weeks on remaining principal",
+    "risk_contingent_apr": "min(15%, 0.6 * model PD), held fixed under PD stress",
+    "default": "after the first payment, with no interest received",
+    "lgd": 0.464,
+    "exposure_at_default": 0.75,
+    "merchant_fees": [
+      0.03,
+      0.04,
+      0.06
+    ],
+    "merchant_fee_treatment": "full fee kept, including on default",
+    "excluded": "operating and funding costs, late fees, discounting, returns",
+    "model_pd": "36-month instalment-loan PD applied unadjusted; not a BNPL PD",
+    "return_on_requested_principal": "net dollars / principal of all requests"
+  },
+  "constant_pd_levels": {
+    "early_proxy": 0.0059520245266523756,
+    "constant_1pct": 0.01,
+    "constant_3pct": 0.03,
+    "mature_proxy": 0.14372282966671057
+  },
+  "proxies": {
+    "definition": "36-month loans <= $5,000 issued through December 2015, excluding test rows. Early marker: charged off and (0 <= months_on_book <= 2 or months_on_book missing).",
+    "caution": "Proxy markers used only as stress assumptions; they are NOT BNPL PDs. months_on_book is last payment month minus issue month, not a default date. The cohort contains only terminal loans (Fully Paid or Charged Off).",
+    "eligible_before_test_exclusion": 99716,
+    "excluded_as_test_rows": 16215,
+    "cohort_n": 83501,
+    "charged_off_missing_months": {
+      "count": 132,
+      "n": 83501,
+      "rate": 0.0015808193913845344,
+      "wilson_low": 0.0013333170823031913,
+      "wilson_high": 0.0018741790836858982
+    },
+    "charged_off_early_0_to_2_months": {
+      "count": 365,
+      "n": 83501,
+      "rate": 0.004371205135267841,
+      "wilson_low": 0.0039459779455105985,
+      "wilson_high": 0.004842032976976791
+    },
+    "charged_off_negative_months_invalid": 0,
+    "all_loans_negative_months": 0,
+    "all_loans_missing_months": 132,
+    "early_proxy": {
+      "count": 497,
+      "n": 83501,
+      "rate": 0.0059520245266523756,
+      "wilson_low": 0.005452548359677717,
+      "wilson_high": 0.006496955901255063
+    },
+    "early_proxy_if_negative_included": {
+      "count": 497,
+      "n": 83501,
+      "rate": 0.0059520245266523756,
+      "wilson_low": 0.005452548359677717,
+      "wilson_high": 0.006496955901255063
+    },
+    "mature_chargeoff": {
+      "count": 12001,
+      "n": 83501,
+      "rate": 0.14372282966671057,
+      "wilson_low": 0.141359791092668,
+      "wilson_high": 0.14611864775520234
+    },
+    "data_cutoff_month_code": 24231,
+    "loans_not_past_contractual_maturity": 0
+  },
+  "term_source": "rebuilt from raw file, alignment checked",
+  "test_portfolio": {
+    "n_test": 100000,
+    "n_small": 16215,
+    "requested_principal_usd": 59666025.0,
+    "mean_model_pd": 0.13975738089634424,
+    "observed_lendingclub_chargeoff_rate": 0.1402405180388529,
+    "terms": "all terms in the existing test set; no fitting on test data"
+  },
+  "legacy_six_month": {
+    "status": "archived_stress_grid",
+    "note": "Legacy figures are copied unchanged where shown. No numerical difference is calculated because samples and cash flow assumptions differ. six_month_reference rows in weekly.csv are a separate stylised comparator: six equal monthly principal payments, default before the first payment, LGD on 100% exposure.",
+    "files": [
+      {
+        "file": "results/short.csv",
+        "sha256": "2a80383a68be3aa6d33648c0b932e69958ab94e04f146758f4e6d6cbd718b2d6",
+        "n_rows": 9,
+        "columns": [
+          "pdFactor",
+          "collected",
+          "S1",
+          "fixedS5",
+          "rescreen",
+          "approval",
+          "breakeven"
+        ],
+        "rows": [
+          {
+            "pdFactor": 1.0,
+            "collected": 1.0,
+            "S1": -1677510.7025043108,
+            "fixedS5": 349590.9409659108,
+            "rescreen": 349590.9409659108,
+            "approval": 0.4611632547,
+            "breakeven": 0.0741102371
+          },
+          {
+            "pdFactor": 1.0,
+            "collected": 0.5,
+            "S1": -1677510.7025043108,
+            "fixedS5": 333604.7169779007,
+            "rescreen": 333604.7169779007,
+            "approval": 0.4611632547,
+            "breakeven": 0.0741102371
+          },
+          {
+            "pdFactor": 1.0,
+            "collected": 0.0,
+            "S1": -1677510.7025043108,
+            "fixedS5": 317618.4967565309,
+            "rescreen": 317618.4967565309,
+            "approval": 0.4611632547,
+            "breakeven": 0.0741102371
+          },
+          {
+            "pdFactor": 0.5,
+            "collected": 1.0,
+            "S1": 144826.6241194215,
+            "fixedS5": 781255.6140648792,
+            "rescreen": 1470417.4957253472,
+            "approval": 0.972877097,
+            "breakeven": 0.0370551185
+          },
+          {
+            "pdFactor": 0.5,
+            "collected": 0.5,
+            "S1": 144826.6241194215,
+            "fixedS5": 773262.498188456,
+            "rescreen": 1412778.9546995698,
+            "approval": 0.9700687311,
+            "breakeven": 0.0370551185
+          },
+          {
+            "pdFactor": 0.5,
+            "collected": 0.0,
+            "S1": 144826.6241194215,
+            "fixedS5": 765269.390076869,
+            "rescreen": 1355383.3990952976,
+            "approval": 0.9700687311,
+            "breakeven": 0.0370551185
+          },
+          {
+            "pdFactor": 0.25,
+            "collected": 1.0,
+            "S1": 1055995.297013782,
+            "fixedS5": 997087.9572108513,
+            "rescreen": 2364776.28227139,
+            "approval": 1.0,
+            "breakeven": 0.0185275593
+          },
+          {
+            "pdFactor": 0.25,
+            "collected": 0.5,
+            "S1": 1055995.297013782,
+            "fixedS5": 993091.4053904536,
+            "rescreen": 2332343.342468239,
+            "approval": 1.0,
+            "breakeven": 0.0185275593
+          },
+          {
+            "pdFactor": 0.25,
+            "collected": 0.0,
+            "S1": 1055995.297013782,
+            "fixedS5": 989094.8413344282,
+            "rescreen": 2299910.378275009,
+            "approval": 1.0,
+            "breakeven": 0.0185275593
+          }
+        ]
+      }
+    ]
+  },
+  "age": {
+    "caution": "Descriptive, unadjusted outcome rates in a separate public dataset. They do not assess fairness or support causal claims about age.",
+    "filter_status": "checked against prep.py for the supplied data",
+    "filters_applied": {
+      "person_age_max": 100,
+      "person_emp_length_max": 60,
+      "missing_emp_length": "kept",
+      "drop_duplicates": false
+    },
+    "prep_py": "bnpl_thesis_code/code/prep.py",
+    "prep_py_relevant_lines": [
+      "24: \"person_age\",",
+      "26: \"person_emp_length\",",
+      "38: df = df[(df.person_age <= 100) & (df.person_emp_length.fillna(0) <= 60)].copy()",
+      "61: emp_med = fit_rows.person_emp_length.median()",
+      "62: df[\"person_emp_length\"] = df[\"person_emp_length\"].fillna(emp_med)"
+    ],
+    "n_raw": 32581,
+    "n_removed_as_duplicates": 0,
+    "n_removed_by_age_or_employment": 7,
+    "n_analysed": 32574,
+    "n_under_18": 0
+  },
+  "checks_passed": [
+    "explicit six-week cash flows equal closed form",
+    "hand-worked six-week expected value reproduced",
+    "six-month interest schedule equals closed form",
+    "breakeven fee gives zero expected value",
+    "Wilson interval matches known 10/100 value",
+    "grid complete with no duplicate cells",
+    "fee + interest - loss equals net dollars",
+    "scenario-PD rule is at least as good as the alternatives",
+    "decision rules agree under the model PD",
+    "zero-APR return equals fee minus breakeven fee",
+    "approve-all value does not rise with constant stress PD",
+    "age brackets reconcile to sample and default totals",
+    "legacy candidate files unchanged"
+  ]
+}

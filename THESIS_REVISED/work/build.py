@@ -52,13 +52,14 @@ def table(i,caption,data):
   a.append(row)
  small(a,21)
  b[i].addprevious(a)
-title='بهینه‌سازی پذیرش و نرخ سود در سبد وام‌های لندینگ‌کلاب با یادگیری ماشین و شبیه‌سازی خرید اقساطی BNPL'
+# Approved title, copied verbatim from the accepted proposal (propozal.pdf). Do not change.
+title='بهینه سازی سبد اعتباری و نرخ سود در مدل BNPL با استفاده از الگوریتم یادگیری ماشین'
 old=txt(b[6])
 for i in [6,19,30,34]:
  if old in txt(b[i]):edit(i,txt(b[i]).replace(old,title))
 for p in b[499].iter(w('p')):
  if old in txt(p):put(p,title)
-for i in [480,493]:edit(i,'Optimizing Credit Approval and Interest Rates with Machine Learning on LendingClub Loans and a Simulated BNPL Application')
+for i in [480,493]:edit(i,'Optimization of Credit Portfolio and Interest Rate in the BNPL Model Using Machine Learning Algorithms')
 for i in [27,28,42,43]:body.remove(b[i])
 for i in [13,14,15,16,17,18,19,20,21,22,23,24,25,26]:
  for s in b[i].iter(w('spacing')):
@@ -233,6 +234,7 @@ edit(178,txt(b[178]).replace('نرم','نرم~').replace('این مقایسه، 
 refs=b[424:471]
 for j,s in enumerate(['Affirm, “Terms of Service,” loan pricing and eligibility, https://pay.affirm.com/terms (accessed 28 December 2026).','Stein, R. M., “The relationship between default prediction and lending profits: Integrating ROC analysis and loan pricing,” Journal of Banking & Finance, 29(5), pp. 1213–1236, 2005. https://doi.org/10.1016/j.jbankfin.2004.04.008','CodeSignal, “lending-club-loan-accepted,” Hugging Face, dataset, CC0 1.0, https://huggingface.co/datasets/codesignal/lending-club-loan-accepted','Chodrow, P., “Credit Risk Dataset,” CSV mirror in ml-notes, https://github.com/PhilChodrow/ml-notes/blob/main/data/credit-risk/credit_risk_dataset.csv'],48):
  refs.append(note(471,'['+str(j)+']\t'+s,470))
+exec(Path('work/alignment.py').read_text())
 # Preserve first-citation numbering even when new references occur early.
 digits=str.maketrans('0123456789','۰۱۲۳۴۵۶۷۸۹')
 order={}
@@ -246,8 +248,8 @@ def cite(match):
 for e in list(body)[body.index(b[59]):body.index(b[423])]:
  for t in e.iter(w('t')):
   if t.text:t.text=re.sub(r'\[([۰-۹]+(?:[،–-] *[۰-۹]+)*)\]',cite,t.text)
-print('uncited',set(range(1,52))-set(order))
-assert len(order)==51
+print('uncited',set(range(1,len(refs)+1))-set(order))
+assert len(order)==len(refs)
 for n,k in order.items():
  e=refs[n-1]
  text=re.sub(r'^\[\d+\]',lambda m:'['+(str(k).translate(digits) if n==46 else str(k))+']',txt(e))
@@ -272,7 +274,12 @@ for tbl in body.iter(w('tbl')):
 for a in body.iter(w('tcW')):
  val=a.get(w('w'))
  if val and val.endswith('.0'):a.set(w('w'),val[:-2])
-media={}
+media={'word/media/front.png':newfig.read_bytes()}
+relfile='word/_rels/document.xml.rels'
+rels=E.fromstring(z.read(relfile))
+assert rid not in [x.get('Id') for x in rels]
+E.SubElement(rels,rels[0].tag,Id=rid,Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/image',Target='media/front.png')
+media[relfile]=E.tostring(rels,encoding='UTF-8',xml_declaration=True,standalone=True)
 for idx,j in [(275,6),(279,7),(311,9)]:
  path=Path(f'results/{j}.png');media[f'word/media/rIdImg{j}.png']=path.read_bytes()
  wi,hi=Image.open(path).size
@@ -285,4 +292,5 @@ core=E.fromstring(z.read('docProps/core.xml'));core.find('{*}title').text=title
 media['word/document.xml']=xml(r);media['docProps/core.xml']=xml(core)
 with ZipFile('Revised_Master_Thesis.docx','w',ZIP_DEFLATED) as out:
  for n in z.namelist():out.writestr(n,media.get(n,z.read(n)))
+ for n in media.keys()-set(z.namelist()):out.writestr(n,media[n])
 Path('work/revised.txt').write_text('\n'.join(txt(e) for e in body))

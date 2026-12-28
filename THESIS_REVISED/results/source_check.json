@@ -1,0 +1,195 @@
+{
+  "10.1016/j.ejor.2015.05.030": {
+    "title": [
+      "Benchmarking state-of-the-art classification algorithms for credit scoring: An update of research"
+    ],
+    "volume": "247",
+    "page": "124-136",
+    "issue": "1",
+    "published": {
+      "date-parts": [
+        [
+          2015,
+          11
+        ]
+      ]
+    },
+    "ISBN": null,
+    "publisher": "Elsevier BV",
+    "names": [
+      "Lessmann",
+      "Baesens",
+      "Seow",
+      "Thomas"
+    ]
+  },
+  "10.1016/j.asoc.2020.106263": {
+    "title": [
+      "Statistical and machine learning models in credit scoring: A systematic literature survey"
+    ],
+    "volume": "91",
+    "page": "106263",
+    "issue": null,
+    "published": {
+      "date-parts": [
+        [
+          2020,
+          6
+        ]
+      ]
+    },
+    "ISBN": null,
+    "publisher": "Elsevier BV",
+    "names": [
+      "Dastile",
+      "Celik",
+      "Potsane"
+    ]
+  },
+  "10.1093/rfs/hhz018": {
+    "title": [
+      "The Role of Technology in Mortgage Lending"
+    ],
+    "volume": "32",
+    "page": "1854-1899",
+    "issue": "5",
+    "published": {
+      "date-parts": [
+        [
+          2019,
+          4,
+          4
+        ]
+      ]
+    },
+    "ISBN": null,
+    "publisher": "Oxford University Press (OUP)",
+    "names": [
+      "Fuster",
+      "Plosser",
+      "Schnabl",
+      "Vickery"
+    ]
+  },
+  "10.1093/rfs/hhab123": {
+    "title": [
+      "Public Debt, Consumption Growth, and the Slope of the Term Structure"
+    ],
+    "volume": "35",
+    "page": "3742-3776",
+    "issue": "8",
+    "published": {
+      "date-parts": [
+        [
+          2021,
+          11,
+          10
+        ]
+      ]
+    },
+    "ISBN": null,
+    "publisher": "Oxford University Press (OUP)",
+    "names": [
+      "Nguyen"
+    ]
+  },
+  "10.1093/jfr/fjac012": {
+    "title": [
+      "Badges of Misconduct: Consumer Rules to Avoid Abusive Financial Advisers"
+    ],
+    "volume": "9",
+    "page": "210-224",
+    "issue": "2",
+    "published": {
+      "date-parts": [
+        [
+          2023,
+          2,
+          18
+        ]
+      ]
+    },
+    "ISBN": null,
+    "publisher": "Oxford University Press (OUP)",
+    "names": [
+      "Camarda",
+      "Lee",
+      "de Jong",
+      "Lee"
+    ]
+  },
+  "10.3846/tede.2019.11139": 404,
+  "10.1137/1.9781611974560": {
+    "title": [
+      "Credit Scoring and Its Applications, Second Edition"
+    ],
+    "volume": null,
+    "page": null,
+    "issue": null,
+    "published": {
+      "date-parts": [
+        [
+          2017,
+          8,
+          20
+        ]
+      ]
+    },
+    "ISBN": [
+      "9781611974553",
+      "9781611974560"
+    ],
+    "publisher": "Society for Industrial and Applied Mathematics",
+    "names": [
+      "Thomas",
+      "Crook",
+      "Edelman"
+    ]
+  },
+  "10.1109/4235.996017": {
+    "title": [
+      "A fast and elitist multiobjective genetic algorithm: NSGA-II"
+    ],
+    "volume": "6",
+    "page": "182-197",
+    "issue": "2",
+    "published": {
+      "date-parts": [
+        [
+          2002,
+          4
+        ]
+      ]
+    },
+    "ISBN": null,
+    "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+    "names": [
+      "Deb",
+      "Pratap",
+      "Agarwal",
+      "Meyarivan"
+    ]
+  },
+  "10.3905/jpm.1994.409501": {
+    "title": [
+      "The Sharpe Ratio"
+    ],
+    "volume": "21",
+    "page": "49-58",
+    "issue": "1",
+    "published": {
+      "date-parts": [
+        [
+          1994,
+          10,
+          31
+        ]
+      ]
+    },
+    "ISBN": null,
+    "publisher": "With Intelligence LLC",
+    "names": [
+      "Sharpe"
+    ]
+  }
+}

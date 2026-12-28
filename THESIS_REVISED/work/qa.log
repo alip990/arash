@@ -1,14 +1,16 @@
 footnoteReference 28 28
 oMath 6 6
-blip 13 13
+blip 13 14
 instrText 3 3
 sectPr 4 4
-51 numbered entries matched to citations
-Index 0 92
-Index 1 20
-Index 2 10
-PDF pages 87
-printed pagination 1–67
+57 numbered entries matched to citations
+Index 0 104
+Index 1 24
+Index 2 11
+PDF pages 100
+Body starts on PDF page 18 through printed page 80
+Titles, questions, figure relationships OK
 main accounting and contrast checks OK
 time accounting and contrast checks OK
 Scenario and matrix checks OK
+95 matched statuses, S6 stability, temporal overlap, MLP, prototype and addendum OK

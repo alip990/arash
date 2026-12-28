@@ -1,0 +1,16 @@
+{
+  "loan_amnt": 10000,
+  "annual_inc": 60000,
+  "emp_years": 6.0,
+  "dti": 17.0,
+  "fico": 692.0,
+  "delinq_2yrs": 0,
+  "open_acc": 10,
+  "pub_rec": 0,
+  "revol_util": 54.4,
+  "cred_hist_years": 15.0,
+  "grade": "B",
+  "home_ownership": "MORTGAGE",
+  "verification_status": "Source Verified",
+  "purpose": "debt_consolidation"
+}
