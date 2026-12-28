@@ -1,0 +1,16 @@
+[prep_lc] loaded 1,319,508 terminal loans (default rate 0.199)
+Aligned 1,319,508 terminal loans. Latest observed month 2019-03.
+issue_year
+2007       251
+2008      1562
+2009      4716
+2010      8466
+2011     14101
+2012     43470
+2013    100422
+2014    162570
+2015    282787
+2016    228804
+2017    120499
+2018     36827
+dtype: int64

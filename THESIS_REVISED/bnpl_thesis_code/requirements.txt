@@ -1,0 +1,16 @@
+# Python 3.10 or newer.
+# Exact versions of the original run were not recorded. Newer releases (for example
+# XGBoost 3.x) can change the last digits of some results; the code itself is unchanged.
+numpy
+pandas
+pyarrow
+scipy
+scikit-learn
+imbalanced-learn
+xgboost
+catboost
+deap
+shap
+matplotlib
+arabic-reshaper
+python-bidi

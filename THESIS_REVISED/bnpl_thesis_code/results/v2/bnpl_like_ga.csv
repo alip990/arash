@@ -1,0 +1,4 @@
+merchant_fee,val_fitness,K_RISK,CAP,K_VALUE,w_a,tau,K_RISK_bound,CAP_bound,K_VALUE_bound,w_a_bound,tau_bound
+0.03,52008.79013987682,0.6,0.18694948941976325,0.0,0.41919654524694755,0.6296628247350474,at_upper,interior,at_lower,interior,interior
+0.04,109083.98100973073,0.6,0.17687925449342715,0.0,0.6755375786467368,0.752784322677279,at_upper,interior,at_lower,interior,interior
+0.06,288849.50258880097,0.6,0.17687925449342715,0.0,0.6755375786467368,0.752784322677279,at_upper,interior,at_lower,interior,interior

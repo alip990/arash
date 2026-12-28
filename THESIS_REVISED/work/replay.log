@@ -1,0 +1,32 @@
+[prep_lc] loaded 1,319,508 terminal loans (default rate 0.199)
+[prep_lc] splits: fit=240,000 val=60,000 test=100,000
+[stage2-lc] winner (by val PR-AUC): XGBoost [weights] {'learning_rate': 0.05, 'max_depth': 4, 'n_estimators': 350}
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
+results/bridge.csv: OK
+results/frozen.csv: OK
+results/main_benchmark.csv: OK
+results/main_contrasts.csv: OK
+results/main_fair.csv: OK
+results/main_grade.csv: OK
+results/main_models.csv: OK
+results/main_policies.csv: OK
+results/main_valid_grade.csv: OK
+results/main_valid_year.csv: OK
+results/main_year.csv: OK
+results/net_grid.csv: OK
+results/short.csv: OK
+results/signed.csv: OK
+results/time_benchmark.csv: OK
+results/time_contrasts.csv: OK
+results/time_fair.csv: OK
+results/time_grade.csv: OK
+results/time_models.csv: OK
+results/time_policies.csv: OK
+results/time_valid_grade.csv: OK
+results/time_valid_year.csv: OK
+results/time_year.csv: OK
+results/legacy.txt: OK

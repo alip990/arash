@@ -1,0 +1,33 @@
+# Local evidence, personal records, row-level copies and generated caches
+original/
+bnpl_thesis_code/data/
+bnpl_thesis_code/results/sample_output*.csv
+work/*.parquet
+work/*.npy
+work/office/
+work/page.png
+work/view.png
+work/fonts.conf
+__pycache__/
+*.zip
+*.png
+*.jpg
+*.jpeg
+*.ttf
+work/cache_indexes
+work/checktoc
+work/toc*.txt
+work/revised.txt
+work/inspectdoc.py
+bnpl_thesis_code/results/v2/run.log
+# Keep only the archived tables required by the revision scripts.
+bnpl_thesis_code/references/
+bnpl_thesis_code/README.md
+bnpl_thesis_code/results/*
+!bnpl_thesis_code/results/stage1_benchmark_lc.csv
+!bnpl_thesis_code/results/v2/
+bnpl_thesis_code/results/v2/*
+!bnpl_thesis_code/results/v2/ga_best.json
+!bnpl_thesis_code/results/v2/behavior_gain.csv
+!bnpl_thesis_code/results/v2/bnpl_like_ga.csv
+!bnpl_thesis_code/results/v2/strategy_table.csv
