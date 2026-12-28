@@ -455,5 +455,121 @@ class TestWeeklyResults(ResultCase):
                             'Selection is worse than approving everyone')
 
 
+class TestExaminerChecks(ResultCase):
+    """Checks A to D: equal volume, grade benchmark, gap limits, latency."""
+    METRICS = ('n', 'principal', 'default', 'surplus', 'surplus_per_dollar')
+
+    @classmethod
+    def setUpClass(cls):
+        cls.matched = read_csv(RESULTS / 'matched.csv').set_index(
+            ['run', 'comparison', 'ranking'])
+        cls.ci = read_csv(RESULTS / 'matched_ci.csv')
+        cls.bench = read_csv(RESULTS / 'benchmark_grade.csv').set_index(
+            ['run', 'score'])
+        cls.gaps = read_csv(RESULTS / 'gap_limits.csv')
+        cls.gaps.index = cls.gaps.limit_bp.astype(str)
+
+    def test_matched_design(self):
+        names = ('model', 'sub_grade', 'int_rate')
+        want = set(product(RUNS, ['reference'], ['S1', 'S2', 'S3']))
+        want |= set(product(['main'], ['count', 'principal', 'budget70'], names))
+        want |= set(product(['time'], ['count'], names))
+        self.assertTrue(self.matched.index.is_unique)
+        self.assertEqual(set(self.matched.index), want)
+        ranked = self.matched[self.matched.seeds > 0]
+        self.assertEqual(set(ranked.seeds), {20})
+        for m in self.METRICS:
+            self.assertTrue((ranked[m + '_min'] <= ranked[m + '_mean'] * (1 + RTOL)).all())
+            self.assertTrue((ranked[m + '_mean'] <= ranked[m + '_max'] * (1 + RTOL)).all())
+        self.in_unit_interval(self.matched.default_mean, 'default')
+
+    def test_references_match_policy_results(self):
+        for run in RUNS:
+            old = read_csv(RESULTS / f'{run}_policies.csv').set_index('strategy')
+            for rule in ('S1', 'S2', 'S3'):
+                row = self.matched.loc[(run, 'reference', rule)]
+                self.close([row.n_mean, row.principal_mean, row.default_mean, row.surplus_mean],
+                           old.loc[rule, ['n', 'funded', 'default', 'observed']], f'{run} {rule}')
+
+    def test_volumes(self):
+        for (run, rule, name), row in self.matched.iterrows():
+            with self.subTest(run=run, rule=rule, name=name):
+                if rule == 'count':
+                    self.assertEqual((row.n_min, row.n_max), (row.target, row.target))
+                elif rule in ('principal', 'budget70'):
+                    self.assertLessEqual(row.principal_max, row.target)
+                    # The unused amount is less than one maximum-size loan.
+                    self.assertGreater(row.principal_min, row.target - 40000)
+
+    def test_sub_grade_at_s2_volume_is_s2(self):
+        # Sub-grades A1 to C5 are exactly the S2 book, so ties cannot matter.
+        for run, rule in (('main', 'count'), ('main', 'principal'), ('time', 'count')):
+            row = self.matched.loc[(run, rule, 'sub_grade')]
+            ref = self.matched.loc[(run, 'reference', 'S2')]
+            for m in self.METRICS:
+                for x in ('mean', 'min', 'max'):
+                    self.close(row[f'{m}_{x}'], ref[f'{m}_mean'], f'{run} {rule} {m}')
+
+    def test_matched_intervals(self):
+        c = self.ci
+        self.assertEqual(set(zip(c.run, c.unit)), set(product(RUNS, ['loan', 'issue_month'])))
+        self.assertEqual(len(c), 4)
+        self.assertEqual((set(c.resamples), set(c.tie_seed)), ({1000}, {0}))
+        self.assertTrue(((c.lo < c['diff']) & (c['diff'] < c.hi)).all())
+        self.assertTrue((c.only_model == c.only_s2).all())
+        for run, d in c.groupby('run'):
+            self.close(d['diff'], np.full(2, d['diff'].iloc[0]), run)
+            row = self.matched.loc[(run, 'count', 'model')]
+            s2 = self.matched.loc[(run, 'reference', 'S2'), 'surplus_mean']
+            self.at_least(d['diff'].iloc[0], row.surplus_min - s2)
+            self.at_least(row.surplus_max - s2, d['diff'].iloc[0])
+
+    def test_grade_benchmark(self):
+        names = ('model', 'sub_grade', 'grade', 'int_rate', 'fico')
+        self.assertEqual(set(self.bench.index), set(product(RUNS, names)))
+        self.assertTrue((self.bench.auc > .5).all(), 'A score is oriented the wrong way')
+        self.in_unit_interval(self.bench.ap, 'average precision')
+        for run in RUNS:
+            m = read_csv(RESULTS / f'{run}_models.csv')
+            saved = m[(m.tag == 'chosen') & (m.split == 'test')].iloc[0]
+            row = self.bench.loc[(run, 'model')]
+            self.assertEqual(row.learner, saved.model)
+            self.close([row.auc, row.ap], [saved.auc, saved.ap], run)
+            self.close(row.auc_minus_sub_grade, row.auc - self.bench.loc[(run, 'sub_grade'), 'auc'], run)
+            self.assertTrue(row.lo < row.auc_minus_sub_grade < row.hi)
+
+    def test_gap_limit_100_reproduces_s6(self):
+        opt = json.loads((RESULTS / 'selected.json').read_text(encoding='utf-8'))
+        front, row = read_csv(RESULTS / 'front.csv'), self.gaps.loc['100']
+        self.close(row[THETA], opt['theta'], 'theta', rtol=1e-12)
+        self.close([row.s2_risk_ceiling, row.feasible_distinct, row.seed, row.front_points],
+                   [opt['s2_limit'], opt['feasible_distinct'], opt['seed'], len(front)])
+        cols = ['approval', 'weighted_pd', 'expected', 'gap_bp']
+        self.close(row[cols], front.iloc[opt['selected']][cols], 'selected point')
+
+    def test_gap_limit_constraints(self):
+        g = self.gaps
+        self.assertEqual(list(g.index), ['50', '100', '150', '200', 'none'])
+        self.assertEqual((set(g.status), set(g.seed)), ({'ok'}, {2026}))
+        self.assertTrue((g.approval >= MIN_APPROVAL).all())
+        self.assertTrue((g.weighted_pd <= g.s2_risk_ceiling).all())
+        self.assertTrue((g.next_tau > g.tau).all())
+        for name, row in g.iterrows():
+            limit = np.inf if name == 'none' else float(name)
+            self.assertLessEqual(abs(row.gap_bp), limit)
+            broken = ['gap'] * (abs(row.next_gap_bp) > limit)
+            broken += ['s2_risk_ceiling'] * (row.next_weighted_pd > row.s2_risk_ceiling)
+            self.assertEqual(row.blocking, '+'.join(broken) or 'none', name)
+
+    def test_varied_latency(self):
+        r = json.loads((RESULTS / 'latency_varied.json').read_text(encoding='utf-8'))
+        t = r['latency']
+        self.assertEqual((t['requests'], t['distinct_requests'], t['warmup_requests']), (1000, 1000, 50))
+        self.assertTrue(0 < t['median_ms'] <= t['p95_ms'] <= t['max_ms'])
+        self.assertEqual(r['threads']['prediction_thread_count'], 1)
+        self.assertLessEqual(r['max_abs_probability_difference'], 1e-9)
+        self.assertTrue(r['hardware']['cpu'])
+
+
 if __name__ == '__main__':
     unittest.main()

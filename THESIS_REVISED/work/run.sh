@@ -15,4 +15,8 @@ python3 work/evaluate_s6.py
 python3 work/robustness.py >work/robustness.log
 python3 work/weekly.py --legacy results/short.csv >work/weekly.log
 python3 work/decision.py >work/decision.log
+python3 work/matched.py
+python3 work/benchmark_grade.py
+python3 work/gap_limits.py
+python3 work/latency_varied.py
 python3 work/test_alignment.py
